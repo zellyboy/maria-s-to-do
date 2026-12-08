@@ -51,8 +51,8 @@
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding: 24px 16px 48px;
+      line-height: 1.45;
+      padding: 20px 14px 44px;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -64,7 +64,7 @@
     /* Header */
     .header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .header-badge {
@@ -113,7 +113,7 @@
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 6px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       scrollbar-width: none;
     }
 
@@ -123,14 +123,14 @@
 
     .day-btn {
       flex: 1 0 auto;
-      min-width: 58px;
-      padding: 10px 12px;
+      min-width: 56px;
+      padding: 9px 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-muted);
       border-radius: 12px;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -176,8 +176,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 22px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
       box-shadow: var(--shadow);
     }
 
@@ -322,15 +322,15 @@
 
     /* Sections */
     .section {
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .section-header {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
-      padding-left: 4px;
+      margin-bottom: 10px;
+      padding-left: 2px;
     }
 
     .section-header h2 {
@@ -351,7 +351,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 14px 16px;
       box-shadow: var(--shadow);
       transition: transform 0.15s ease, border-color 0.2s ease;
     }
@@ -373,15 +373,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .task-header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       min-width: 0;
     }
@@ -443,31 +443,95 @@
     .subtasks {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
     }
 
+    .draggable-task-wrapper {
+      border-radius: 8px;
+      padding: 1px 2px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .draggable-task-wrapper.is-dragging {
+      opacity: 0.45;
+      background: var(--surface-soft);
+    }
+
+    .draggable-task-wrapper.drag-over-top {
+      border-top: 2px solid var(--accent);
+    }
+
+    .draggable-task-wrapper.drag-over-bottom {
+      border-bottom: 2px solid var(--accent);
+    }
+
+    /* Single-row task layout: left controls + text, right action buttons */
     .subtask-row {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 4px 0;
+      gap: 6px;
+      padding: 3px 0;
+      min-width: 0;
+    }
+
+    .subtask-main {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 18px;
+      padding: 0;
+      margin: 0;
+      color: #a8a29e;
+      cursor: grab;
+      user-select: none;
+      font-size: 0.72rem;
+      line-height: 1;
+      letter-spacing: -2px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .drag-handle:hover {
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
     }
 
     .subtask-item {
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
+      align-items: center;
+      gap: 7px;
       cursor: pointer;
       user-select: none;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text);
-      flex: 1;
+      text-align: left;
+      flex: 1 1 auto;
       min-width: 0;
     }
 
     .subtask-item span {
-      overflow-wrap: anywhere;
+      display: block;
+      text-align: left;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
 
     .subtask-item.is-considered {
@@ -482,17 +546,17 @@
     .subtask-item input[type="checkbox"] {
       appearance: none;
       -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      min-width: 18px;
+      width: 17px;
+      height: 17px;
+      min-width: 17px;
       border: 1.5px solid #b8b0a4;
-      border-radius: 6px;
-      margin-top: 2px;
+      border-radius: 5px;
       cursor: pointer;
       display: grid;
       place-content: center;
       transition: all 0.15s ease;
       background: #ffffff;
+      flex-shrink: 0;
     }
 
     .subtask-item input[type="checkbox"]:disabled {
@@ -503,8 +567,8 @@
 
     .subtask-item input[type="checkbox"]::before {
       content: "";
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       transform: scale(0);
       transition: 0.12s transform ease-in-out;
       box-shadow: inset 1em 1em #ffffff;
@@ -531,31 +595,34 @@
     }
 
     .considered-icon {
-      width: 18px;
-      height: 18px;
-      min-width: 18px;
-      margin-top: 2px;
+      width: 17px;
+      height: 17px;
+      min-width: 17px;
       color: var(--considered-text);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .subtask-actions {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex-shrink: 0;
     }
 
     .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       background: transparent;
       border: 1px solid var(--border);
       color: var(--text-muted);
       font-family: inherit;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 3px 6px;
       border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
@@ -592,9 +659,9 @@
       border: 1px dashed #cfc5b6;
       color: var(--accent-dark);
       font-family: inherit;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 8px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -607,13 +674,14 @@
 
     .considered-box {
       margin-top: 4px;
-      margin-left: 28px;
+      margin-left: 34px;
       background: var(--considered-bg);
       border: 1px solid var(--considered-border);
       color: var(--considered-text);
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      text-align: left;
       break-inside: avoid;
     }
 
@@ -624,8 +692,8 @@
 
     /* Weekly Reset Window Box */
     .weekly-reset-slot {
-      margin-top: 28px;
-      padding: 16px 18px;
+      margin-top: 24px;
+      padding: 14px 16px;
       border-radius: var(--radius);
       border: 1px dashed var(--border);
       background: var(--surface-soft);
@@ -670,6 +738,17 @@
     .icon-sm {
       width: 14px;
       height: 14px;
+    }
+
+    .icon-pen {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      display: block;
     }
 
     /* Compact card-box print sheet (hidden on screen) */
@@ -746,39 +825,74 @@
       gap: 8px;
     }
 
-    /* Mobile Responsive Styles */
+    /* Mobile Responsive Styles (keep single-row alignment & compact spacing) */
     @media (max-width: 600px) {
       body {
-        padding: 16px 12px 40px;
+        padding: 14px 10px 36px;
       }
 
       .day-tabs {
-        gap: 6px;
+        gap: 5px;
       }
 
       .day-btn {
-        min-width: 46px;
-        padding: 8px 8px;
-        font-size: 0.78rem;
+        min-width: 44px;
+        padding: 7px 6px;
+        font-size: 0.76rem;
       }
 
       .achievement-card,
       .task-card {
-        padding: 14px;
+        padding: 12px;
         border-radius: 14px;
       }
 
       .subtask-row {
-        flex-wrap: wrap;
-        gap: 6px;
+        gap: 4px;
+        padding: 2px 0;
+      }
+
+      .subtask-main {
+        gap: 4px;
+      }
+
+      .drag-handle {
+        width: 11px;
+        font-size: 0.68rem;
+        letter-spacing: -2px;
+      }
+
+      .subtask-item {
+        gap: 5px;
+        font-size: 0.8rem;
+      }
+
+      .subtask-item input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        min-width: 15px;
+        border-radius: 4px;
+      }
+
+      .considered-icon {
+        width: 15px;
+        height: 15px;
+        min-width: 15px;
       }
 
       .subtask-actions {
-        margin-left: 28px;
+        gap: 2px;
+      }
+
+      .mini-btn {
+        font-size: 0.65rem;
+        padding: 2px 5px;
       }
 
       .considered-box {
-        margin-left: 0;
+        margin-left: 16px;
+        padding: 6px 8px;
+        font-size: 0.74rem;
       }
 
       .action-buttons {
@@ -791,8 +905,8 @@
       }
 
       .weekly-reset-slot {
-        padding: 14px;
-        margin-top: 20px;
+        padding: 12px;
+        margin-top: 18px;
       }
 
       .weekly-reset-slot .btn {
@@ -1128,14 +1242,14 @@
     </div>
   </div>
 
-  <!-- Reset Confirmation Modal -->
+  <!-- Confirmation Modal (Reset & Delete Task) -->
   <div class="modal-overlay" id="confirmResetModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h3 id="confirmResetTitle">Are you sure?</h3>
       <p id="confirmResetMessage">Do you want to reset your progress?</p>
       <div class="modal-actions">
-        <button class="btn" id="cancelResetBtn" type="button">No, Keep It</button>
-        <button class="btn btn-danger" id="confirmResetBtn" type="button">Yes, Reset</button>
+        <button class="btn" id="cancelResetBtn" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmResetBtn" type="button">Confirm</button>
       </div>
     </div>
   </div>
@@ -1315,6 +1429,8 @@
     const CUSTOM_ROUTINE_KEY = "maria_custom_routine_v2";
     const STORAGE_PREFIX = "maria_routine_v13_";
 
+    const PEN_ICON_SVG = `<svg class="icon-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>`;
+
     function createUniqueTaskId(prefix = "task") {
       return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     }
@@ -1380,9 +1496,10 @@
     let timeSourceLabel = "Device Clock";
     let currentDay = getDayNameFromDate(realNow);
     let pendingSkipTaskId = null;
-    let pendingResetScope = null;
-    let editorMode = null; // "edit" | "add"
-    let editorTarget = null; // { itemId, taskId }
+    let pendingConfirmAction = null;
+    let editorMode = null;
+    let editorTarget = null;
+    let draggedTaskInfo = null;
 
     const routineContainer = document.getElementById("routineContainer");
     const dayButtons = document.querySelectorAll(".day-btn");
@@ -1417,7 +1534,7 @@
     const cancelTaskEditorBtn = document.getElementById("cancelTaskEditorBtn");
     const saveTaskEditorBtn = document.getElementById("saveTaskEditorBtn");
 
-    // Confirm Reset Modal elements
+    // Confirm Modal elements
     const confirmResetModal = document.getElementById("confirmResetModal");
     const confirmResetTitle = document.getElementById("confirmResetTitle");
     const confirmResetMessage = document.getElementById("confirmResetMessage");
@@ -1519,6 +1636,24 @@
         if (found) return found;
       }
       return null;
+    }
+
+    function moveTaskToTarget(itemId, sourceTaskId, targetTaskId, insertAfter = false) {
+      const item = findItemById(itemId);
+      if (!item || sourceTaskId === targetTaskId) return false;
+
+      const fromIdx = item.tasks.findIndex((t) => t.id === sourceTaskId);
+      const targetIdx = item.tasks.findIndex((t) => t.id === targetTaskId);
+      if (fromIdx === -1 || targetIdx === -1) return false;
+
+      const [movedTask] = item.tasks.splice(fromIdx, 1);
+      let destIdx = item.tasks.findIndex((t) => t.id === targetTaskId);
+      if (destIdx === -1) return false;
+      if (insertAfter) destIdx += 1;
+
+      item.tasks.splice(destIdx, 0, movedTask);
+      saveRoutineData();
+      return true;
     }
 
     function buildMinimalPrintView(dayLabel = currentDay) {
@@ -1799,22 +1934,29 @@
               }
               if (!future) {
                 actionBtns.push(
-                  `<button class="mini-btn edit-task-btn" type="button" data-item-id="${item.id}" data-task-id="${taskObj.id}" data-task-name="${escapeHtml(taskObj.label)}">Edit</button>`
+                  `<button class="mini-btn edit-task-btn" type="button" data-item-id="${item.id}" data-task-id="${taskObj.id}" data-task-name="${escapeHtml(taskObj.label)}" title="Edit task" aria-label="Edit task">${PEN_ICON_SVG}</button>`
                 );
                 if (item.tasks.length > 1) {
                   actionBtns.push(
-                    `<button class="mini-btn del-btn" type="button" data-item-id="${item.id}" data-task-id="${taskObj.id}" title="Remove task">✕</button>`
+                    `<button class="mini-btn del-btn" type="button" data-item-id="${item.id}" data-task-id="${taskObj.id}" data-task-name="${escapeHtml(taskObj.label)}" title="Remove task" aria-label="Remove task">✕</button>`
                   );
                 }
               }
 
+              const dragHandleHtml = !future
+                ? `<span class="drag-handle" draggable="true" title="Drag up or down to reorder" data-item-id="${item.id}" data-task-id="${taskObj.id}">⋮⋮</span>`
+                : "";
+
               return `
-                <div>
+                <div class="draggable-task-wrapper" data-item-id="${item.id}" data-task-id="${taskObj.id}">
                   <div class="subtask-row">
-                    <label class="subtask-item ${checked ? "completed" : ""} ${considered ? "is-considered" : ""}">
-                      ${controlHtml}
-                      <span>${escapeHtml(taskObj.label)}</span>
-                    </label>
+                    <div class="subtask-main">
+                      ${dragHandleHtml}
+                      <label class="subtask-item ${checked ? "completed" : ""} ${considered ? "is-considered" : ""}">
+                        ${controlHtml}
+                        <span>${escapeHtml(taskObj.label)}</span>
+                      </label>
+                    </div>
                     <div class="subtask-actions">${actionBtns.join("")}</div>
                   </div>
                   ${
@@ -1856,6 +1998,12 @@
       attachListeners();
       updateAchievement();
       buildMinimalPrintView(currentDay);
+    }
+
+    function clearDragIndicators() {
+      routineContainer
+        .querySelectorAll(".draggable-task-wrapper")
+        .forEach((el) => el.classList.remove("is-dragging", "drag-over-top", "drag-over-bottom"));
     }
 
     function attachListeners() {
@@ -1936,15 +2084,74 @@
       delButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
           if (isFutureDay(currentDay)) return;
-          const item = findItemById(btn.dataset.itemId);
-          const taskId = btn.dataset.taskId;
-          if (!item || item.tasks.length <= 1) return;
-          const idx = item.tasks.findIndex((t) => t.id === taskId);
-          if (idx === -1) return;
-          item.tasks.splice(idx, 1);
-          clearTaskStatusAcrossDays(taskId);
-          saveRoutineData();
-          renderRoutine();
+          openDeleteTaskModal(btn.dataset.itemId, btn.dataset.taskId, btn.dataset.taskName);
+        });
+      });
+
+      // Drag-and-drop via ⋮⋮ drag handle only
+      const handles = routineContainer.querySelectorAll(".drag-handle");
+      handles.forEach((handle) => {
+        handle.addEventListener("dragstart", (e) => {
+          if (isFutureDay(currentDay)) {
+            e.preventDefault();
+            return;
+          }
+          draggedTaskInfo = {
+            itemId: handle.dataset.itemId,
+            taskId: handle.dataset.taskId
+          };
+          const wrapper = handle.closest(".draggable-task-wrapper");
+          if (wrapper) wrapper.classList.add("is-dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", handle.dataset.taskId);
+          }
+        });
+
+        handle.addEventListener("dragend", () => {
+          draggedTaskInfo = null;
+          clearDragIndicators();
+        });
+      });
+
+      const wrappers = routineContainer.querySelectorAll(".draggable-task-wrapper");
+      wrappers.forEach((wrapper) => {
+        wrapper.addEventListener("dragover", (e) => {
+          if (!draggedTaskInfo || isFutureDay(currentDay)) return;
+          if (wrapper.dataset.itemId !== draggedTaskInfo.itemId) return;
+          if (wrapper.dataset.taskId === draggedTaskInfo.taskId) return;
+
+          e.preventDefault();
+          const rect = wrapper.getBoundingClientRect();
+          const isBelowHalf = e.clientY > rect.top + rect.height / 2;
+
+          wrapper.classList.toggle("drag-over-top", !isBelowHalf);
+          wrapper.classList.toggle("drag-over-bottom", isBelowHalf);
+        });
+
+        wrapper.addEventListener("dragleave", () => {
+          wrapper.classList.remove("drag-over-top", "drag-over-bottom");
+        });
+
+        wrapper.addEventListener("drop", (e) => {
+          if (!draggedTaskInfo || isFutureDay(currentDay)) return;
+          if (wrapper.dataset.itemId !== draggedTaskInfo.itemId) return;
+          if (wrapper.dataset.taskId === draggedTaskInfo.taskId) return;
+
+          e.preventDefault();
+          const rect = wrapper.getBoundingClientRect();
+          const insertAfter = e.clientY > rect.top + rect.height / 2;
+          const moved = moveTaskToTarget(
+            draggedTaskInfo.itemId,
+            draggedTaskInfo.taskId,
+            wrapper.dataset.taskId,
+            insertAfter
+          );
+          draggedTaskInfo = null;
+          clearDragIndicators();
+          if (moved) {
+            renderRoutine();
+          }
         });
       });
     }
@@ -2067,57 +2274,80 @@
       renderRoutine();
     });
 
-    // Reset Confirmation Modal Actions
+    // Delete & Reset Confirmation Modal Actions
+    function openDeleteTaskModal(itemId, taskId, taskName) {
+      const item = findItemById(itemId);
+      if (!item || item.tasks.length <= 1) return;
+      pendingConfirmAction = { type: "delete-task", itemId, taskId };
+      confirmResetTitle.textContent = "Delete Task?";
+      confirmResetMessage.textContent = `Are you sure you want to remove "${taskName || "this task"}"?`;
+      confirmResetBtn.textContent = "Yes, Delete";
+      confirmResetModal.classList.add("show");
+    }
+
     function openResetModal(scope) {
       if (scope === "week") {
         if (!canResetWeekNow()) return;
-        pendingResetScope = "week";
+        pendingConfirmAction = { type: "week" };
         confirmResetTitle.textContent = "Are you sure to reset the week?";
         confirmResetMessage.textContent =
           "This will clear all checked tasks and reasons from Monday to Sunday.";
+        confirmResetBtn.textContent = "Yes, Reset";
       } else if (scope === "defaults") {
-        pendingResetScope = "defaults";
+        pendingConfirmAction = { type: "defaults" };
         confirmResetTitle.textContent = "Restore Default Tasks?";
         confirmResetMessage.textContent =
           "This will bring back the default 4-tasks-per-slot routine and remove custom edits/additions.";
+        confirmResetBtn.textContent = "Yes, Restore";
       } else {
         if (isFutureDay(currentDay)) return;
-        pendingResetScope = "day";
+        pendingConfirmAction = { type: "day" };
         confirmResetTitle.textContent = `Reset ${currentDay}?`;
         confirmResetMessage.textContent = `This will clear all checked tasks and reasons for ${currentDay}.`;
+        confirmResetBtn.textContent = "Yes, Reset";
       }
       confirmResetModal.classList.add("show");
     }
 
     cancelResetBtn.addEventListener("click", () => {
       confirmResetModal.classList.remove("show");
-      pendingResetScope = null;
+      pendingConfirmAction = null;
     });
 
     confirmResetBtn.addEventListener("click", () => {
-      if (pendingResetScope === "week") {
-        if (!canResetWeekNow()) {
-          confirmResetModal.classList.remove("show");
-          pendingResetScope = null;
-          return;
+      if (!pendingConfirmAction) return;
+
+      if (pendingConfirmAction.type === "delete-task") {
+        if (!isFutureDay(currentDay)) {
+          const item = findItemById(pendingConfirmAction.itemId);
+          const taskId = pendingConfirmAction.taskId;
+          if (item && item.tasks.length > 1) {
+            const idx = item.tasks.findIndex((t) => t.id === taskId);
+            if (idx !== -1) {
+              item.tasks.splice(idx, 1);
+              clearTaskStatusAcrossDays(taskId);
+              saveRoutineData();
+            }
+          }
         }
-        DAYS.forEach((day) => {
-          localStorage.removeItem(STORAGE_PREFIX + day);
-        });
-      } else if (pendingResetScope === "defaults") {
+      } else if (pendingConfirmAction.type === "week") {
+        if (canResetWeekNow()) {
+          DAYS.forEach((day) => {
+            localStorage.removeItem(STORAGE_PREFIX + day);
+          });
+        }
+      } else if (pendingConfirmAction.type === "defaults") {
         localStorage.removeItem(CUSTOM_ROUTINE_KEY);
         routineData = loadRoutineData();
-      } else if (pendingResetScope === "day") {
-        if (isFutureDay(currentDay)) {
-          confirmResetModal.classList.remove("show");
-          pendingResetScope = null;
-          return;
+      } else if (pendingConfirmAction.type === "day") {
+        if (!isFutureDay(currentDay)) { 
+          localStorage.removeItem(STORAGE_PREFIX + currentDay);
         }
-        localStorage.removeItem(STORAGE_PREFIX + currentDay);
       }
+
       confirmResetModal.classList.remove("show");
-      pendingResetScope = null;
-      renderRoutine(); 
+      pendingConfirmAction = null;
+      renderRoutine();
     });
 
     dayButtons.forEach((btn) => {
@@ -2130,7 +2360,7 @@
     resetDayBtn.addEventListener("click", () => openResetModal("day"));
     restoreDefaultTasksBtn.addEventListener("click", () => openResetModal("defaults"));
     resetWeekBtn.addEventListener("click", () => openResetModal("week"));
-
+ 
     window.addEventListener("beforeprint", () => {
       if (isFutureDay(currentDay)) return;
       buildMinimalPrintView(currentDay);

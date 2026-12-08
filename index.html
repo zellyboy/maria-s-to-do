@@ -515,6 +515,30 @@
       cursor: grabbing;
     }
 
+    /* Small pop label "drag me" on tap/click */
+    .drag-pop-label {
+      position: fixed;
+      z-index: 120;
+      pointer-events: none;
+      background: var(--text);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 4px 7px;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(45, 42, 38, 0.2);
+      opacity: 0;
+      transform: translateY(2px) scale(0.95);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .drag-pop-label.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
     .subtask-item {
       display: flex;
       align-items: center;
@@ -1217,6 +1241,9 @@
     </section>
   </div>
 
+  <!-- Small Floating Pop Label for Drag Handle -->
+  <div class="drag-pop-label" id="dragPopLabel" aria-hidden="true">drag me</div>
+
   <!-- Compact Print Sheet -->
   <div id="minimal-print" aria-hidden="true"></div>
 
@@ -1237,7 +1264,7 @@
   <div class="modal-overlay" id="taskEditorModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h3 id="taskEditorTitle">Edit Task</h3>
-      <p id="taskEditorSubtitle">Saved automatically in your browser—resets do not wipe your task list.</p>
+      <p id="taskEditorSubtitle">Saved separately for this day—resets do not wipe your task list.</p>
       <input type="text" id="taskEditorInput" placeholder="Enter task name..." />
       <div class="modal-actions">
         <button class="btn" id="cancelTaskEditorBtn" type="button">Cancel</button>
@@ -1430,7 +1457,8 @@
       }
     ];
 
-    const CUSTOM_ROUTINE_KEY = "maria_custom_routine_v2";
+    const DAY_ROUTINE_PREFIX = "maria_custom_routine_v3_";
+    const LEGACY_SHARED_ROUTINE_KEY = "maria_custom_routine_v2";
     const STORAGE_PREFIX = "maria_routine_v13_";
 
     const PEN_ICON_SVG = `<svg class="icon-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>`;
@@ -1466,23 +1494,32 @@
       }));
     }
 
-    function loadRoutineData() {
+    function parseRoutineArray(parsed) {
+      if (!Array.isArray(parsed) || parsed.length === 0) return null;
+      return parsed.map((sec, sIdx) => ({
+        ...sec,
+        icon: sec.icon || (defaultRoutineData[sIdx] && defaultRoutineData[sIdx].icon) || "",
+        items: Array.isArray(sec.items)
+          ? sec.items.map((it) => ({
+              ...it,
+              tasks: normalizeTaskList(it.tasks, it.id || "slot")
+            }))
+          : []
+      }));
+    }
+
+    // Per-day routine loader so edits/additions on one day stay on that day only
+    function loadRoutineForDay(day) {
       try {
-        const raw = localStorage.getItem(CUSTOM_ROUTINE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map((sec, sIdx) => ({
-              ...sec,
-              icon: sec.icon || (defaultRoutineData[sIdx] && defaultRoutineData[sIdx].icon) || "",
-              items: Array.isArray(sec.items)
-                ? sec.items.map((it) => ({
-                    ...it,
-                    tasks: normalizeTaskList(it.tasks, it.id || "slot")
-                  }))
-                : []
-            }));
-          }
+        const dayRaw = localStorage.getItem(DAY_ROUTINE_PREFIX + day);
+        if (dayRaw) {
+          const parsedDay = parseRoutineArray(JSON.parse(dayRaw));
+          if (parsedDay) return parsedDay;
+        }
+        const legacyRaw = localStorage.getItem(LEGACY_SHARED_ROUTINE_KEY);
+        if (legacyRaw) {
+          const parsedLegacy = parseRoutineArray(JSON.parse(legacyRaw));
+          if (parsedLegacy) return parsedLegacy;
         }
       } catch {
         // Fallback to default
@@ -1490,20 +1527,21 @@
       return cloneDefaultRoutine();
     }
 
-    function saveRoutineData() {
-      const serializable = routineData.map(({ icon, ...rest }) => rest);
-      localStorage.setItem(CUSTOM_ROUTINE_KEY, JSON.stringify(serializable));
+    function saveRoutineForDay(day, dataToSave) {
+      const serializable = dataToSave.map(({ icon, ...rest }) => rest);
+      localStorage.setItem(DAY_ROUTINE_PREFIX + day, JSON.stringify(serializable));
     }
 
-    let routineData = loadRoutineData();
     let realNow = new Date();
     let timeSourceLabel = "Device Clock";
     let currentDay = getDayNameFromDate(realNow);
+    let routineData = loadRoutineForDay(currentDay);
     let pendingSkipTaskId = null;
     let pendingConfirmAction = null;
     let editorMode = null;
     let editorTarget = null;
-    let activePointerDrag = null; // { pointerId, itemId, taskId, targetTaskId, insertAfter, handleEl }
+    let activePointerDrag = null;
+    let popLabelTimer = null;
 
     const routineContainer = document.getElementById("routineContainer");
     const dayButtons = document.querySelectorAll(".day-btn");
@@ -1521,6 +1559,7 @@
     const weeklyResetStatus = document.getElementById("weeklyResetStatus");
     const resetWeekBtn = document.getElementById("resetWeekBtn");
     const savePdfBtn = document.getElementById("savePdfBtn");
+    const dragPopLabel = document.getElementById("dragPopLabel");
     const minimalPrintContainer = document.getElementById("minimal-print");
 
     // Reason Modal elements
@@ -1544,6 +1583,39 @@
     const confirmResetMessage = document.getElementById("confirmResetMessage");
     const cancelResetBtn = document.getElementById("cancelResetBtn");
     const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+    function showDragPopLabelNear(handleEl, clientX, clientY) {
+      if (!dragPopLabel || !handleEl) return;
+      const rect = handleEl.getBoundingClientRect();
+      const leftPos = Math.max(
+        8,
+        Math.min(window.innerWidth - 68, (typeof clientX === "number" && clientX > 0 ? clientX : rect.left + 6) - 10)
+      );
+      const topPos = Math.max(
+        8,
+        (typeof clientY === "number" && clientY > 0 ? clientY : rect.top) - 26
+      );
+
+      dragPopLabel.style.left = `${leftPos}px`;
+      dragPopLabel.style.top = `${topPos}px`;
+      dragPopLabel.classList.add("show");
+
+      if (popLabelTimer) {
+        clearTimeout(popLabelTimer);
+      }
+      popLabelTimer = setTimeout(() => {
+        hideDragPopLabel();
+      }, 1300);
+    }
+
+    function hideDragPopLabel() {
+      if (!dragPopLabel) return;
+      dragPopLabel.classList.remove("show");
+      if (popLabelTimer) {
+        clearTimeout(popLabelTimer);
+        popLabelTimer = null;
+      }
+    }
 
     function getDayNameFromDate(dateObj) {
       const idx = dateObj.getDay();
@@ -1578,6 +1650,7 @@
       }
       const todayName = getDayNameFromDate(realNow);
       currentDay = todayName;
+      routineData = loadRoutineForDay(currentDay);
       todayIndicator.textContent = `Today is ${todayName} (${timeSourceLabel})`;
       syncDayTabs();
       renderRoutine();
@@ -1612,14 +1685,12 @@
       localStorage.setItem(STORAGE_PREFIX + day, JSON.stringify(state));
     }
 
-    function clearTaskStatusAcrossDays(taskId) {
-      DAYS.forEach((day) => {
-        const state = getSavedState(day);
-        if (Object.prototype.hasOwnProperty.call(state, taskId)) {
-          delete state[taskId];
-          saveState(day, state);
-        }
-      });
+    function clearTaskStatusForDay(day, taskId) {
+      const state = getSavedState(day);
+      if (Object.prototype.hasOwnProperty.call(state, taskId)) {
+        delete state[taskId];
+        saveState(day, state);
+      }
     }
 
     function getCurrentMinutes() {
@@ -1656,13 +1727,14 @@
       if (insertAfter) destIdx += 1;
 
       item.tasks.splice(destIdx, 0, movedTask);
-      saveRoutineData();
+      saveRoutineForDay(currentDay, routineData);
       return true;
     }
 
     function buildMinimalPrintView(dayLabel = currentDay) {
       if (!minimalPrintContainer) return;
 
+      const dayRoutine = loadRoutineForDay(dayLabel);
       const saved = getSavedState(dayLabel);
       minimalPrintContainer.textContent = "";
 
@@ -1692,7 +1764,7 @@
       headerEl.appendChild(metaEl);
       minimalPrintContainer.appendChild(headerEl);
 
-      routineData.forEach((section) => {
+      dayRoutine.forEach((section) => {
         const periodEntries = [];
 
         section.items.forEach((item) => {
@@ -1823,6 +1895,7 @@
 
     function renderRoutine() {
       syncDayTabs();
+      hideDragPopLabel();
 
       const saved = getSavedState(currentDay);
       const nowMinutes = getCurrentMinutes();
@@ -1837,10 +1910,12 @@
         futureDayText.textContent = `Today is ${todayName}. ${currentDay} is locked—checking, resetting, and saving PDF are disabled until its day arrives.`;
         savePdfBtn.disabled = true;
         resetDayBtn.disabled = true;
+        restoreDefaultTasksBtn.disabled = true;
       } else {
         futureDayBanner.classList.remove("show");
         savePdfBtn.disabled = false;
         resetDayBtn.disabled = false;
+        restoreDefaultTasksBtn.disabled = false;
       }
 
       updateWeeklyResetSlot();
@@ -2074,6 +2149,7 @@
       window.removeEventListener("pointercancel", finishPointerDragGlobal);
 
       clearDragIndicators();
+      hideDragPopLabel();
 
       if (!isFutureDay(currentDay) && dragState.targetTaskId) {
         const moved = moveTaskToTarget(
@@ -2138,7 +2214,7 @@
             taskId: btn.dataset.taskId
           };
           taskEditorTitle.textContent = "Edit Task";
-          taskEditorSubtitle.textContent = "Update the task text below.";
+          taskEditorSubtitle.textContent = `Update task for ${currentDay}.`;
           taskEditorInput.value = btn.dataset.taskName || "";
           taskEditorModal.classList.add("show");
           taskEditorInput.focus();
@@ -2155,7 +2231,7 @@
             taskId: null
           };
           taskEditorTitle.textContent = "Add New Task";
-          taskEditorSubtitle.textContent = `Add a task under ${btn.dataset.slotLabel}.`;
+          taskEditorSubtitle.textContent = `Add a task for ${currentDay} under ${btn.dataset.slotLabel}.`;
           taskEditorInput.value = "";
           taskEditorModal.classList.add("show");
           taskEditorInput.focus();
@@ -2170,7 +2246,7 @@
         });
       });
 
-      // Touch + Mouse drag-and-drop via ⋮⋮ handle
+      // Touch + Mouse drag-and-drop + pop label via ⋮⋮ handle
       const handles = routineContainer.querySelectorAll(".drag-handle");
       handles.forEach((handle) => {
         handle.addEventListener("pointerdown", (e) => {
@@ -2178,6 +2254,8 @@
           if (e.pointerType === "mouse" && e.button !== 0) return;
 
           e.preventDefault();
+          showDragPopLabelNear(handle, e.clientX, e.clientY);
+
           activePointerDrag = {
             pointerId: e.pointerId,
             itemId: handle.dataset.itemId,
@@ -2274,11 +2352,9 @@
         } else if (editorMode === "add") {
           const newTaskId = createUniqueTaskId(item.id);
           item.tasks.push({ id: newTaskId, label: newText });
-          const state = getSavedState(currentDay);
-          delete state[newTaskId];
-          saveState(currentDay, state);
+          clearTaskStatusForDay(currentDay, newTaskId);
         }
-        saveRoutineData();
+        saveRoutineForDay(currentDay, routineData);
       }
 
       taskEditorModal.classList.remove("show");
@@ -2322,7 +2398,7 @@
       if (!item || item.tasks.length <= 1) return;
       pendingConfirmAction = { type: "delete-task", itemId, taskId };
       confirmResetTitle.textContent = "Delete Task?";
-      confirmResetMessage.textContent = `Are you sure you want to remove "${taskName || "this task"}"?`;
+      confirmResetMessage.textContent = `Are you sure you want to remove "${taskName || "this task"}" on ${currentDay}?`;
       confirmResetBtn.textContent = "Yes, Delete";
       confirmResetModal.classList.add("show");
     }
@@ -2336,10 +2412,11 @@
           "This will clear all checked tasks and reasons from Monday to Sunday.";
         confirmResetBtn.textContent = "Yes, Reset";
       } else if (scope === "defaults") {
+        if (isFutureDay(currentDay)) return;
         pendingConfirmAction = { type: "defaults" };
-        confirmResetTitle.textContent = "Restore Default Tasks?";
+        confirmResetTitle.textContent = `Restore Default Tasks for ${currentDay}?`;
         confirmResetMessage.textContent =
-          "This will bring back the default 4-tasks-per-slot routine and remove custom edits/additions.";
+          `This will restore the default tasks only for ${currentDay}. Other days will not be changed.`;
         confirmResetBtn.textContent = "Yes, Restore";
       } else {
         if (isFutureDay(currentDay)) return;
@@ -2367,8 +2444,8 @@
             const idx = item.tasks.findIndex((t) => t.id === taskId);
             if (idx !== -1) {
               item.tasks.splice(idx, 1);
-              clearTaskStatusAcrossDays(taskId);
-              saveRoutineData();
+              clearTaskStatusForDay(currentDay, taskId);
+              saveRoutineForDay(currentDay, routineData);
             }
           }
         }
@@ -2379,8 +2456,11 @@
           });
         }
       } else if (pendingConfirmAction.type === "defaults") {
-        localStorage.removeItem(CUSTOM_ROUTINE_KEY);
-        routineData = loadRoutineData();
+        if (!isFutureDay(currentDay)) {
+          localStorage.removeItem(DAY_ROUTINE_PREFIX + currentDay);
+          routineData = cloneDefaultRoutine();
+          saveRoutineForDay(currentDay, routineData);
+        }
       } else if (pendingConfirmAction.type === "day") {
         if (!isFutureDay(currentDay)) {
           localStorage.removeItem(STORAGE_PREFIX + currentDay);
@@ -2395,6 +2475,7 @@
     dayButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         currentDay = btn.dataset.day;
+        routineData = loadRoutineForDay(currentDay);
         renderRoutine();
       });
     });

@@ -386,6 +386,13 @@
       min-width: 0;
     }
 
+    .task-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .time-badge {
       font-size: 0.78rem;
       font-weight: 700;
@@ -443,7 +450,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding: 4px 0;
     }
 
@@ -534,7 +541,14 @@
       justify-content: center;
     }
 
-    .skip-btn {
+    .subtask-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--text-muted);
@@ -548,10 +562,47 @@
       transition: all 0.15s ease;
     }
 
-    .skip-btn:hover {
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .mini-btn.skip-btn:hover {
       border-color: var(--danger);
       color: var(--danger);
       background: var(--danger-soft);
+    }
+
+    .mini-btn.del-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .add-task-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .add-task-btn {
+      background: var(--surface-soft);
+      border: 1px dashed #cfc5b6;
+      color: var(--accent-dark);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .add-task-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
     }
 
     .considered-box {
@@ -665,19 +716,26 @@
       margin-bottom: 14px;
     }
 
+    .modal-box input[type="text"],
     .modal-box textarea {
       width: 100%;
-      min-height: 84px;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-family: inherit;
       font-size: 0.88rem;
-      resize: vertical;
       margin-bottom: 14px;
       outline: none;
+      background: #ffffff;
+      color: var(--text);
     }
 
+    .modal-box textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .modal-box input[type="text"]:focus,
     .modal-box textarea:focus {
       border-color: var(--accent);
     }
@@ -715,7 +773,7 @@
         gap: 6px;
       }
 
-      .skip-btn {
+      .subtask-actions {
         margin-left: 28px;
       }
 
@@ -1015,6 +1073,7 @@
         </p>
         <div class="action-buttons">
           <button class="btn" id="resetDayBtn" type="button">Reset Day</button>
+          <button class="btn" id="restoreDefaultTasksBtn" type="button">Default Tasks</button>
           <button class="btn btn-primary" id="savePdfBtn" type="button">
             <svg class="icon" viewBox="0 0 24 24">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1056,6 +1115,19 @@
     </div>
   </div>
 
+  <!-- Edit / Add Task Modal -->
+  <div class="modal-overlay" id="taskEditorModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="taskEditorTitle">Edit Task</h3>
+      <p id="taskEditorSubtitle">Saved automatically in your browser—resets do not wipe your task list.</p>
+      <input type="text" id="taskEditorInput" placeholder="Enter task name..." />
+      <div class="modal-actions">
+        <button class="btn" id="cancelTaskEditorBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="saveTaskEditorBtn" type="button">Save Task</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Reset Confirmation Modal -->
   <div class="modal-overlay" id="confirmResetModal" role="dialog" aria-modal="true">
     <div class="modal-box">
@@ -1074,7 +1146,7 @@
     const WEEKLY_RESET_DAY = "Sunday";
     const WEEKLY_RESET_MINUTES = 23 * 60;
 
-    const routineData = [
+    const defaultRoutineData = [
       {
         period: "Morning",
         icon: `<svg class="icon" viewBox="0 0 24 24"><path d="M12 2v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="M20 12h2"></path><path d="m19.07 4.93-1.41 1.41"></path><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"></path><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"></path></svg>`,
@@ -1085,9 +1157,10 @@
             unlockMinutes: 7 * 60,
             title: "Wake up",
             tasks: [
-              "Make your bed",
-              "Drink a glass of water",
-              "Wash your face and brush your teeth"
+              { id: "wu-1", label: "Make your bed" },
+              { id: "wu-2", label: "Drink a glass of water" },
+              { id: "wu-3", label: "Wash your face" },
+              { id: "wu-4", label: "Brush your teeth" }
             ]
           },
           {
@@ -1096,9 +1169,10 @@
             unlockMinutes: 7 * 60,
             title: "Morning shower",
             tasks: [
-              "Take a bath",
-              "Do your skincare",
-              "Get dressed and fix yourself"
+              { id: "sh-1", label: "Take a bath" },
+              { id: "sh-2", label: "Do your skincare" },
+              { id: "sh-3", label: "Get dressed" },
+              { id: "sh-4", label: "Fix your hair and look presentable" }
             ]
           },
           {
@@ -1107,8 +1181,10 @@
             unlockMinutes: 7 * 60,
             title: "Breakfast",
             tasks: [
-              "Eat a proper breakfast",
-              "Avoid scrolling on your phone"
+              { id: "bf-1", label: "Eat a proper breakfast" },
+              { id: "bf-2", label: "Drink water or tea" },
+              { id: "bf-3", label: "Avoid scrolling on your phone" },
+              { id: "bf-4", label: "Clean up your plate or table" }
             ]
           },
           {
@@ -1117,9 +1193,10 @@
             unlockMinutes: 7 * 60,
             title: "Outdoor walk",
             tasks: [
-              "Walk for 30–60 minutes",
-              "Get fresh air and sunlight",
-              "Listen to music or enjoy your surroundings"
+              { id: "wk-1", label: "Walk for 30–60 minutes" },
+              { id: "wk-2", label: "Get fresh air and sunlight" },
+              { id: "wk-3", label: "Listen to music or enjoy your surroundings" },
+              { id: "wk-4", label: "Hydrate when you get back" }
             ]
           },
           {
@@ -1128,8 +1205,10 @@
             unlockMinutes: 7 * 60,
             title: "Productive time",
             tasks: [
-              "Finish your planned task for the day",
-              "Learn something new or read"
+              { id: "pr-1", label: "Set your main focus for the session" },
+              { id: "pr-2", label: "Finish your planned task for the day" },
+              { id: "pr-3", label: "Learn something new or read" },
+              { id: "pr-4", label: "Note down progress or next steps" }
             ]
           }
         ]
@@ -1143,7 +1222,12 @@
             time: "12:00 PM",
             unlockMinutes: 7 * 60,
             title: "Lunch and rest",
-            tasks: ["Eat lunch", "Relax and recharge"]
+            tasks: [
+              { id: "lu-1", label: "Eat a balanced lunch" },
+              { id: "lu-2", label: "Drink a glass of water" },
+              { id: "lu-3", label: "Step away from screens" },
+              { id: "lu-4", label: "Relax and recharge" }
+            ]
           },
           {
             id: "personal",
@@ -1151,9 +1235,10 @@
             unlockMinutes: 7 * 60,
             title: "Personal time",
             tasks: [
-              "Phone time (maximum 2 hours total per day)",
-              "Watch something or talk to friends",
-              "Do something you enjoy"
+              { id: "pe-1", label: "Phone time (maximum 2 hours total per day)" },
+              { id: "pe-2", label: "Watch something or talk to friends" },
+              { id: "pe-3", label: "Do something you enjoy" },
+              { id: "pe-4", label: "Take a mindful pause before moving on" }
             ]
           },
           {
@@ -1162,9 +1247,10 @@
             unlockMinutes: 7 * 60,
             title: "Home activities",
             tasks: [
-              "Help with household chores if needed",
-              "Organize personal belongings",
-              "Spend time with family"
+              { id: "ho-1", label: "Help with household chores if needed" },
+              { id: "ho-2", label: "Organize personal belongings" },
+              { id: "ho-3", label: "Declutter workspace or room" },
+              { id: "ho-4", label: "Spend time with family" }
             ]
           }
         ]
@@ -1178,7 +1264,12 @@
             time: "7:00 PM",
             unlockMinutes: 7 * 60,
             title: "Dinner and relaxation",
-            tasks: ["Eat dinner", "Spend time with family"]
+            tasks: [
+              { id: "di-1", label: "Eat dinner" },
+              { id: "di-2", label: "Drink water" },
+              { id: "di-3", label: "Tidy up after eating" },
+              { id: "di-4", label: "Spend time with family" }
+            ]
           },
           {
             id: "prepare",
@@ -1186,9 +1277,10 @@
             unlockMinutes: 7 * 60,
             title: "Prepare for tomorrow",
             tasks: [
-              "Prepare clothes and things for tomorrow",
-              "Reduce screen time",
-              "Relax and wind down"
+              { id: "pp-1", label: "Check tomorrow's schedule" },
+              { id: "pp-2", label: "Prepare clothes and things for tomorrow" },
+              { id: "pp-3", label: "Reduce screen time" },
+              { id: "pp-4", label: "Relax and wind down" }
             ]
           },
           {
@@ -1197,9 +1289,10 @@
             unlockMinutes: 7 * 60,
             title: "Bedtime preparation",
             tasks: [
-              "Put your phone away",
-              "Brush your teeth",
-              "Get comfortable"
+              { id: "bp-1", label: "Put your phone away" },
+              { id: "bp-2", label: "Wash up / do night skincare" },
+              { id: "bp-3", label: "Brush your teeth" },
+              { id: "bp-4", label: "Get comfortable in bed" }
             ]
           },
           {
@@ -1208,18 +1301,88 @@
             unlockMinutes: 7 * 60,
             title: "Sleep (Goal: 8–9 hours)",
             isSleepGoal: true,
-            tasks: ["Last check: Sleep by 11:00 PM"]
+            tasks: [
+              { id: "sl-1", label: "Turn off room lights" },
+              { id: "sl-2", label: "Set alarm for tomorrow" },
+              { id: "sl-3", label: "Take deep breaths to unwind" },
+              { id: "sl-4", label: "Last check: Sleep by 11:00 PM" }
+            ]
           }
         ]
       }
     ];
 
+    const CUSTOM_ROUTINE_KEY = "maria_custom_routine_v2";
+    const STORAGE_PREFIX = "maria_routine_v13_";
+
+    function createUniqueTaskId(prefix = "task") {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function normalizeTaskList(rawTasks, itemId) {
+      if (!Array.isArray(rawTasks)) return [];
+      return rawTasks.map((t, idx) => {
+        if (typeof t === "string") {
+          return { id: `${itemId}-t${idx}`, label: t };
+        }
+        if (t && typeof t === "object") {
+          return {
+            id: t.id ? String(t.id) : createUniqueTaskId(itemId),
+            label: String(t.label ?? "")
+          };
+        }
+        return { id: createUniqueTaskId(itemId), label: "" };
+      });
+    }
+
+    function cloneDefaultRoutine() {
+      return defaultRoutineData.map((sec) => ({
+        period: sec.period,
+        icon: sec.icon,
+        items: sec.items.map((it) => ({
+          ...it,
+          tasks: it.tasks.map((t) => ({ id: t.id, label: t.label }))
+        }))
+      }));
+    }
+
+    function loadRoutineData() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_ROUTINE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map((sec, sIdx) => ({
+              ...sec,
+              icon: sec.icon || (defaultRoutineData[sIdx] && defaultRoutineData[sIdx].icon) || "",
+              items: Array.isArray(sec.items)
+                ? sec.items.map((it) => ({
+                    ...it,
+                    tasks: normalizeTaskList(it.tasks, it.id || "slot")
+                  }))
+                : []
+            }));
+          }
+        }
+      } catch {
+        // Fallback to default
+      }
+      return cloneDefaultRoutine();
+    }
+
+    function saveRoutineData() {
+      const serializable = routineData.map(({ icon, ...rest }) => rest);
+      localStorage.setItem(CUSTOM_ROUTINE_KEY, JSON.stringify(serializable));
+    }
+
+    let routineData = loadRoutineData();
     let realNow = new Date();
     let timeSourceLabel = "Device Clock";
     let currentDay = getDayNameFromDate(realNow);
-    let pendingSkipKey = null;
+    let pendingSkipTaskId = null;
     let pendingResetScope = null;
-    const STORAGE_PREFIX = "maria_routine_v12_";
+    let editorMode = null; // "edit" | "add"
+    let editorTarget = null; // { itemId, taskId }
 
     const routineContainer = document.getElementById("routineContainer");
     const dayButtons = document.querySelectorAll(".day-btn");
@@ -1232,6 +1395,7 @@
     const achievementCompleteBanner = document.getElementById("achievementCompleteBanner");
     const achievementMessage = document.getElementById("achievementMessage");
     const resetDayBtn = document.getElementById("resetDayBtn");
+    const restoreDefaultTasksBtn = document.getElementById("restoreDefaultTasksBtn");
     const weeklyResetSlot = document.getElementById("weeklyResetSlot");
     const weeklyResetStatus = document.getElementById("weeklyResetStatus");
     const resetWeekBtn = document.getElementById("resetWeekBtn");
@@ -1244,6 +1408,14 @@
     const reasonTaskLabel = document.getElementById("reasonTaskLabel");
     const cancelReasonBtn = document.getElementById("cancelReasonBtn");
     const saveReasonBtn = document.getElementById("saveReasonBtn");
+
+    // Task Editor Modal elements
+    const taskEditorModal = document.getElementById("taskEditorModal");
+    const taskEditorTitle = document.getElementById("taskEditorTitle");
+    const taskEditorSubtitle = document.getElementById("taskEditorSubtitle");
+    const taskEditorInput = document.getElementById("taskEditorInput");
+    const cancelTaskEditorBtn = document.getElementById("cancelTaskEditorBtn");
+    const saveTaskEditorBtn = document.getElementById("saveTaskEditorBtn");
 
     // Confirm Reset Modal elements
     const confirmResetModal = document.getElementById("confirmResetModal");
@@ -1319,16 +1491,34 @@
       localStorage.setItem(STORAGE_PREFIX + day, JSON.stringify(state));
     }
 
+    function clearTaskStatusAcrossDays(taskId) {
+      DAYS.forEach((day) => {
+        const state = getSavedState(day);
+        if (Object.prototype.hasOwnProperty.call(state, taskId)) {
+          delete state[taskId];
+          saveState(day, state);
+        }
+      });
+    }
+
     function getCurrentMinutes() {
       return realNow.getHours() * 60 + realNow.getMinutes();
     }
 
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function findItemById(itemId) {
+      for (const section of routineData) {
+        const found = section.items.find((it) => it.id === itemId);
+        if (found) return found;
+      }
+      return null;
     }
 
     function buildMinimalPrintView(dayLabel = currentDay) {
@@ -1367,10 +1557,9 @@
         const periodEntries = [];
 
         section.items.forEach((item) => {
-          item.tasks.forEach((taskTitle, idx) => {
+          item.tasks.forEach((taskObj) => {
             totalCount++;
-            const key = `${item.id}_${idx}`;
-            const entry = saved[key] || {};
+            const entry = saved[taskObj.id] || {};
             const isDone = Boolean(entry.checked);
             const isConsidered = Boolean(entry.considered) && !isDone;
             const reasonText =
@@ -1391,7 +1580,7 @@
             }
 
             periodEntries.push({
-              taskTitle,
+              taskTitle: taskObj.label,
               reasonText: isConsidered && reasonText ? `Reason: ${reasonText}` : "",
               markSymbol,
               markClass
@@ -1536,9 +1725,8 @@
         section.items.forEach((item) => {
           const isLocked = future ? true : past ? false : nowMinutes < item.unlockMinutes;
 
-          const hasPending = item.tasks.some((_, idx) => {
-            const key = `${item.id}_${idx}`;
-            const entry = saved[key];
+          const hasPending = item.tasks.some((taskObj) => {
+            const entry = saved[taskObj.id];
             return !entry || (!entry.checked && !entry.considered);
           });
 
@@ -1583,9 +1771,8 @@
           }
 
           const subtasksHtml = item.tasks
-            .map((task, idx) => {
-              const key = `${item.id}_${idx}`;
-              const entry = saved[key] || {};
+            .map((taskObj) => {
+              const entry = saved[taskObj.id] || {};
               const checked = Boolean(entry.checked);
               const considered = Boolean(entry.considered) && !checked;
               const reason = entry.reason || "";
@@ -1599,23 +1786,36 @@
                   </span>`
                 : `<input
                     type="checkbox"
-                    data-key="${key}"
+                    data-task-id="${taskObj.id}"
                     ${checked ? "checked" : ""}
                     ${isLocked ? "disabled" : ""}
                   />`;
+
+              const actionBtns = [];
+              if (!isLocked && !checked && !considered) {
+                actionBtns.push(
+                  `<button class="mini-btn skip-btn" type="button" data-task-id="${taskObj.id}" data-task-name="${escapeHtml(taskObj.label)}">Didn't do it?</button>`
+                );
+              }
+              if (!future) {
+                actionBtns.push(
+                  `<button class="mini-btn edit-task-btn" type="button" data-item-id="${item.id}" data-task-id="${taskObj.id}" data-task-name="${escapeHtml(taskObj.label)}">Edit</button>`
+                );
+                if (item.tasks.length > 1) {
+                  actionBtns.push(
+                    `<button class="mini-btn del-btn" type="button" data-item-id="${item.id}" data-task-id="${taskObj.id}" title="Remove task">✕</button>`
+                  );
+                }
+              }
 
               return `
                 <div>
                   <div class="subtask-row">
                     <label class="subtask-item ${checked ? "completed" : ""} ${considered ? "is-considered" : ""}">
                       ${controlHtml}
-                      <span>${escapeHtml(task)}</span>
+                      <span>${escapeHtml(taskObj.label)}</span>
                     </label>
-                    ${
-                      !isLocked && !checked && !considered
-                        ? `<button class="skip-btn" type="button" data-skip-key="${key}" data-task-name="${escapeHtml(task)}">Didn't do it?</button>`
-                        : ""
-                    }
+                    <div class="subtask-actions">${actionBtns.join("")}</div>
                   </div>
                   ${
                     considered
@@ -1630,15 +1830,21 @@
             })
             .join("");
 
+          const addTaskBtnHtml = !future
+            ? `<div class="add-task-row">
+                <button class="add-task-btn" type="button" data-item-id="${item.id}" data-slot-label="${escapeHtml(item.time + " • " + item.title)}">+ Add Task</button>
+              </div>`
+            : "";
+
           card.innerHTML = `
             <div class="task-card-header">
               <div class="task-header-left">
                 <span class="time-badge">${item.time}</span>
                 <span class="task-title">${escapeHtml(item.title)}</span>
               </div>
-              ${statusBadge}
+              <div class="task-header-right">${statusBadge}</div>
             </div>
-            <div class="subtasks">${subtasksHtml}</div>
+            <div class="subtasks">${subtasksHtml}${addTaskBtnHtml}</div>
           `;
 
           listEl.appendChild(card);
@@ -1660,16 +1866,16 @@
             e.target.checked = false;
             return;
           }
-          const key = e.target.dataset.key;
+          const taskId = e.target.dataset.taskId;
           const state = getSavedState(currentDay);
           if (e.target.checked) {
-            state[key] = {
+            state[taskId] = {
               checked: true,
               considered: false,
               reason: ""
             };
           } else {
-            state[key] = {
+            state[taskId] = {
               checked: false,
               considered: false,
               reason: ""
@@ -1684,11 +1890,61 @@
       skipButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
           if (isFutureDay(currentDay)) return;
-          pendingSkipKey = btn.dataset.skipKey;
+          pendingSkipTaskId = btn.dataset.taskId;
           reasonTaskLabel.textContent = `Task: "${btn.dataset.taskName}" — Why didn't you do it? Make sure next time you won't skip it!`;
           reasonInput.value = "";
           reasonModal.classList.add("show");
           reasonInput.focus();
+        });
+      });
+
+      const editButtons = routineContainer.querySelectorAll(".edit-task-btn");
+      editButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isFutureDay(currentDay)) return;
+          editorMode = "edit";
+          editorTarget = {
+            itemId: btn.dataset.itemId,
+            taskId: btn.dataset.taskId
+          };
+          taskEditorTitle.textContent = "Edit Task";
+          taskEditorSubtitle.textContent = "Update the task text below.";
+          taskEditorInput.value = btn.dataset.taskName || "";
+          taskEditorModal.classList.add("show");
+          taskEditorInput.focus();
+        });
+      });
+
+      const addButtons = routineContainer.querySelectorAll(".add-task-btn");
+      addButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isFutureDay(currentDay)) return;
+          editorMode = "add";
+          editorTarget = {
+            itemId: btn.dataset.itemId,
+            taskId: null
+          };
+          taskEditorTitle.textContent = "Add New Task";
+          taskEditorSubtitle.textContent = `Add a task under ${btn.dataset.slotLabel}.`;
+          taskEditorInput.value = "";
+          taskEditorModal.classList.add("show");
+          taskEditorInput.focus();
+        });
+      });
+
+      const delButtons = routineContainer.querySelectorAll(".del-btn");
+      delButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isFutureDay(currentDay)) return;
+          const item = findItemById(btn.dataset.itemId);
+          const taskId = btn.dataset.taskId;
+          if (!item || item.tasks.length <= 1) return;
+          const idx = item.tasks.findIndex((t) => t.id === taskId);
+          if (idx === -1) return;
+          item.tasks.splice(idx, 1);
+          clearTaskStatusAcrossDays(taskId);
+          saveRoutineData();
+          renderRoutine();
         });
       });
     }
@@ -1700,9 +1956,9 @@
 
       routineData.forEach((section) => {
         section.items.forEach((item) => {
-          item.tasks.forEach((_, idx) => {
+          item.tasks.forEach((taskObj) => {
             total++;
-            const entry = saved[`${item.id}_${idx}`];
+            const entry = saved[taskObj.id];
             if (entry && (entry.checked || entry.considered)) {
               fulfilled++;
             }
@@ -1711,7 +1967,7 @@
       });
 
       const percent = total === 0 ? 0 : Math.round((fulfilled / total) * 100);
-      const sleepEntry = saved["sleep-goal_0"];
+      const sleepEntry = saved["sl-4"];
       const sleepGoalDone = sleepEntry && sleepEntry.checked;
 
       progressText.textContent = `${fulfilled} / ${total} Tasks (${percent}%)`;
@@ -1744,10 +2000,48 @@
       }
     }
 
+    // Task Editor Modal Actions
+    cancelTaskEditorBtn.addEventListener("click", () => {
+      taskEditorModal.classList.remove("show");
+      editorMode = null;
+      editorTarget = null;
+    });
+
+    saveTaskEditorBtn.addEventListener("click", () => {
+      if (isFutureDay(currentDay) || !editorTarget) return;
+      const newText = taskEditorInput.value.trim();
+      if (!newText) {
+        alert("Please enter a task name.");
+        return;
+      }
+
+      const item = findItemById(editorTarget.itemId);
+      if (item) {
+        if (editorMode === "edit" && editorTarget.taskId) {
+          const targetTask = item.tasks.find((t) => t.id === editorTarget.taskId);
+          if (targetTask) {
+            targetTask.label = newText;
+          }
+        } else if (editorMode === "add") {
+          const newTaskId = createUniqueTaskId(item.id);
+          item.tasks.push({ id: newTaskId, label: newText });
+          const state = getSavedState(currentDay);
+          delete state[newTaskId];
+          saveState(currentDay, state);
+        }
+        saveRoutineData();
+      }
+
+      taskEditorModal.classList.remove("show");
+      editorMode = null;
+      editorTarget = null;
+      renderRoutine();
+    });
+
     // Reason Modal Actions
     cancelReasonBtn.addEventListener("click", () => {
       reasonModal.classList.remove("show");
-      pendingSkipKey = null;
+      pendingSkipTaskId = null;
     });
 
     saveReasonBtn.addEventListener("click", () => {
@@ -1758,9 +2052,9 @@
         return;
       }
 
-      if (pendingSkipKey) {
+      if (pendingSkipTaskId) {
         const state = getSavedState(currentDay);
-        state[pendingSkipKey] = {
+        state[pendingSkipTaskId] = {
           checked: false,
           considered: true,
           reason
@@ -1769,7 +2063,7 @@
       }
 
       reasonModal.classList.remove("show");
-      pendingSkipKey = null;
+      pendingSkipTaskId = null;
       renderRoutine();
     });
 
@@ -1781,6 +2075,11 @@
         confirmResetTitle.textContent = "Are you sure to reset the week?";
         confirmResetMessage.textContent =
           "This will clear all checked tasks and reasons from Monday to Sunday.";
+      } else if (scope === "defaults") {
+        pendingResetScope = "defaults";
+        confirmResetTitle.textContent = "Restore Default Tasks?";
+        confirmResetMessage.textContent =
+          "This will bring back the default 4-tasks-per-slot routine and remove custom edits/additions.";
       } else {
         if (isFutureDay(currentDay)) return;
         pendingResetScope = "day";
@@ -1805,6 +2104,9 @@
         DAYS.forEach((day) => {
           localStorage.removeItem(STORAGE_PREFIX + day);
         });
+      } else if (pendingResetScope === "defaults") {
+        localStorage.removeItem(CUSTOM_ROUTINE_KEY);
+        routineData = loadRoutineData();
       } else if (pendingResetScope === "day") {
         if (isFutureDay(currentDay)) {
           confirmResetModal.classList.remove("show");
@@ -1815,7 +2117,7 @@
       }
       confirmResetModal.classList.remove("show");
       pendingResetScope = null;
-      renderRoutine();
+      renderRoutine(); 
     });
 
     dayButtons.forEach((btn) => {
@@ -1826,6 +2128,7 @@
     });
 
     resetDayBtn.addEventListener("click", () => openResetModal("day"));
+    restoreDefaultTasksBtn.addEventListener("click", () => openResetModal("defaults"));
     resetWeekBtn.addEventListener("click", () => openResetModal("week"));
 
     window.addEventListener("beforeprint", () => {

@@ -748,7 +748,7 @@
       }
     }
 
-    /* Larger Readable Single-Page Print / Save as PDF Styles */
+    /* Larger Readable Single-Page Print / Save as PDF Styles with Nearby Check & X Boxes */
     @media print {
       @page {
         size: portrait;
@@ -859,31 +859,64 @@
       }
 
       .minimal-item {
-        margin-bottom: 1.5px;
-        overflow-wrap: anywhere;
+        margin-bottom: 1.8px;
       }
 
       .minimal-item:last-child {
         margin-bottom: 0;
       }
 
+      .minimal-item-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
       .minimal-task-name {
         font-weight: 700;
         color: #2d2a26;
+        overflow-wrap: anywhere;
       }
 
-      .minimal-status {
-        margin-left: 6px;
+      .minimal-reason-note {
+        font-size: 8.2px;
         font-weight: 500;
-        color: #8c847b;
-      }
-
-      .minimal-status.is-done {
-        color: #5b7c68;
-      }
-
-      .minimal-status.is-skipped {
         color: #9a3412;
+        margin-left: 18px;
+        margin-top: 1px;
+        overflow-wrap: anywhere;
+      }
+
+      .minimal-box-mark {
+        width: 12px;
+        height: 12px;
+        min-width: 12px;
+        border-radius: 3.5px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 8.5px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .minimal-box-mark.is-done {
+        background: #e8f0eb;
+        border: 1.2px solid #4f6d5a;
+        color: #3f5a48;
+      }
+
+      .minimal-box-mark.is-skipped {
+        background: #fff7ed;
+        border: 1.2px solid #c2410c;
+        color: #9a3412;
+      }
+
+      .minimal-box-mark.is-pending {
+        background: #ffffff;
+        border: 1.2px solid #c5bdb2;
+        color: transparent;
       }
 
       .minimal-footer {
@@ -891,8 +924,23 @@
         padding-top: 3px;
         display: flex;
         justify-content: space-between;
-        font-size: 9px;
+        align-items: center;
+        gap: 8px;
+        font-size: 8.8px;
         color: #78716c;
+      }
+
+      .minimal-legend {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 8.2px;
+      }
+
+      .minimal-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
       }
     }
   </style>
@@ -1330,21 +1378,24 @@
                 ? String(entry.reason).trim()
                 : "";
 
-            let statusLabel = "(not yet done)";
-            let statusClass = "minimal-status";
+            let markSymbol = "";
+            let markClass = "minimal-box-mark is-pending";
 
             if (isDone) {
               doneCount++;
-              statusLabel = "(done)";
-              statusClass = "minimal-status is-done";
+              markSymbol = "✓";
+              markClass = "minimal-box-mark is-done";
             } else if (isConsidered) {
-              statusLabel = reasonText
-                ? `(didn't do it — reason: ${reasonText})`
-                : "(didn't do it)";
-              statusClass = "minimal-status is-skipped";
+              markSymbol = "✕";
+              markClass = "minimal-box-mark is-skipped";
             }
 
-            periodEntries.push({ taskTitle, statusLabel, statusClass });
+            periodEntries.push({
+              taskTitle,
+              reasonText: isConsidered && reasonText ? `Reason: ${reasonText}` : "",
+              markSymbol,
+              markClass
+            });
           });
         });
 
@@ -1361,20 +1412,32 @@
         const listEl = document.createElement("ul");
         listEl.className = "minimal-list";
 
-        periodEntries.forEach(({ taskTitle, statusLabel, statusClass }) => {
+        periodEntries.forEach(({ taskTitle, reasonText, markSymbol, markClass }) => {
           const li = document.createElement("li");
           li.className = "minimal-item";
+
+          const lineEl = document.createElement("div");
+          lineEl.className = "minimal-item-line";
+
+          const boxMark = document.createElement("span");
+          boxMark.className = markClass;
+          boxMark.textContent = markSymbol;
 
           const boldTask = document.createElement("span");
           boldTask.className = "minimal-task-name";
           boldTask.textContent = taskTitle;
 
-          const statusSpan = document.createElement("span");
-          statusSpan.className = statusClass;
-          statusSpan.textContent = statusLabel;
+          lineEl.appendChild(boxMark);
+          lineEl.appendChild(boldTask);
+          li.appendChild(lineEl);
 
-          li.appendChild(boldTask);
-          li.appendChild(statusSpan);
+          if (reasonText) {
+            const reasonEl = document.createElement("div");
+            reasonEl.className = "minimal-reason-note";
+            reasonEl.textContent = reasonText;
+            li.appendChild(reasonEl);
+          }
+
           listEl.appendChild(li);
         });
 
@@ -1390,7 +1453,16 @@
       const leftFooter = document.createElement("span");
       leftFooter.textContent = "Maria's Weekly To-Do List";
 
+      const legendEl = document.createElement("div");
+      legendEl.className = "minimal-legend";
+      legendEl.innerHTML = `
+        <span><strong style="color:#3f5a48">✓</strong> Done</span>
+        <span><strong style="color:#9a3412">✕</strong> Skipped</span>
+        <span><strong style="color:#78716c">☐</strong> Pending</span>
+      `;
+
       footerEl.appendChild(leftFooter);
+      footerEl.appendChild(legendEl);
       minimalPrintContainer.appendChild(footerEl);
     }
 
@@ -1736,7 +1808,7 @@
       } else if (pendingResetScope === "day") {
         if (isFutureDay(currentDay)) {
           confirmResetModal.classList.remove("show");
-          pendingResetScope = null; 
+          pendingResetScope = null;
           return;
         }
         localStorage.removeItem(STORAGE_PREFIX + currentDay);

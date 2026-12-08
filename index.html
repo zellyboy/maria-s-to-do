@@ -488,14 +488,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 12px;
-      height: 18px;
+      width: 14px;
+      height: 20px;
       padding: 0;
       margin: 0;
       color: #a8a29e;
       cursor: grab;
       user-select: none;
-      font-size: 0.72rem;
+      -webkit-user-select: none;
+      touch-action: none;
+      font-size: 0.74rem;
       line-height: 1;
       letter-spacing: -2px;
       border-radius: 4px;
@@ -503,7 +505,8 @@
       transition: color 0.15s ease, background-color 0.15s ease;
     }
 
-    .drag-handle:hover {
+    .drag-handle:hover,
+    .drag-handle.is-grabbing {
       color: var(--text);
       background: var(--surface-soft);
     }
@@ -857,8 +860,9 @@
       }
 
       .drag-handle {
-        width: 11px;
-        font-size: 0.68rem;
+        width: 13px;
+        height: 20px;
+        font-size: 0.7rem;
         letter-spacing: -2px;
       }
 
@@ -890,7 +894,7 @@
       }
 
       .considered-box {
-        margin-left: 16px;
+        margin-left: 18px;
         padding: 6px 8px;
         font-size: 0.74rem;
       }
@@ -1499,7 +1503,7 @@
     let pendingConfirmAction = null;
     let editorMode = null;
     let editorTarget = null;
-    let draggedTaskInfo = null;
+    let activePointerDrag = null; // { pointerId, itemId, taskId, targetTaskId, insertAfter, handleEl }
 
     const routineContainer = document.getElementById("routineContainer");
     const dayButtons = document.querySelectorAll(".day-btn");
@@ -1944,7 +1948,7 @@
               }
 
               const dragHandleHtml = !future
-                ? `<span class="drag-handle" draggable="true" title="Drag up or down to reorder" data-item-id="${item.id}" data-task-id="${taskObj.id}">⋮⋮</span>`
+                ? `<span class="drag-handle" title="Drag to reorder" aria-label="Drag to reorder" data-item-id="${item.id}" data-task-id="${taskObj.id}">⋮⋮</span>`
                 : "";
 
               return `
@@ -2004,6 +2008,84 @@
       routineContainer
         .querySelectorAll(".draggable-task-wrapper")
         .forEach((el) => el.classList.remove("is-dragging", "drag-over-top", "drag-over-bottom"));
+      routineContainer
+        .querySelectorAll(".drag-handle")
+        .forEach((el) => el.classList.remove("is-grabbing"));
+    }
+
+    function handlePointerMoveGlobal(e) {
+      if (!activePointerDrag || e.pointerId !== activePointerDrag.pointerId) return;
+      if (isFutureDay(currentDay)) return;
+
+      e.preventDefault();
+      clearDragIndicators();
+
+      const sourceWrapper = routineContainer.querySelector(
+        `.draggable-task-wrapper[data-item-id="${activePointerDrag.itemId}"][data-task-id="${activePointerDrag.taskId}"]`
+      );
+      if (sourceWrapper) sourceWrapper.classList.add("is-dragging");
+      if (activePointerDrag.handleEl) activePointerDrag.handleEl.classList.add("is-grabbing");
+
+      const wrappers = Array.from(
+        routineContainer.querySelectorAll(
+          `.draggable-task-wrapper[data-item-id="${activePointerDrag.itemId}"]`
+        )
+      );
+
+      let matchedWrapper = null;
+      for (const w of wrappers) {
+        const rect = w.getBoundingClientRect();
+        if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          matchedWrapper = w;
+          break;
+        }
+      }
+
+      if (!matchedWrapper && wrappers.length > 0) {
+        const firstRect = wrappers[0].getBoundingClientRect();
+        const lastRect = wrappers[wrappers.length - 1].getBoundingClientRect();
+        if (e.clientY < firstRect.top) matchedWrapper = wrappers[0];
+        else if (e.clientY > lastRect.bottom) matchedWrapper = wrappers[wrappers.length - 1];
+      }
+
+      if (matchedWrapper && matchedWrapper.dataset.taskId !== activePointerDrag.taskId) {
+        const rect = matchedWrapper.getBoundingClientRect();
+        const insertAfter = e.clientY > rect.top + rect.height / 2;
+        matchedWrapper.classList.toggle("drag-over-top", !insertAfter);
+        matchedWrapper.classList.toggle("drag-over-bottom", insertAfter);
+        activePointerDrag.targetTaskId = matchedWrapper.dataset.taskId;
+        activePointerDrag.insertAfter = insertAfter;
+      } else {
+        activePointerDrag.targetTaskId = null;
+        activePointerDrag.insertAfter = false;
+      }
+    }
+
+    function finishPointerDragGlobal(e) {
+      if (!activePointerDrag) return;
+      if (e && typeof e.pointerId === "number" && e.pointerId !== activePointerDrag.pointerId) {
+        return;
+      }
+
+      const dragState = activePointerDrag;
+      activePointerDrag = null;
+      window.removeEventListener("pointermove", handlePointerMoveGlobal);
+      window.removeEventListener("pointerup", finishPointerDragGlobal);
+      window.removeEventListener("pointercancel", finishPointerDragGlobal);
+
+      clearDragIndicators();
+
+      if (!isFutureDay(currentDay) && dragState.targetTaskId) {
+        const moved = moveTaskToTarget(
+          dragState.itemId,
+          dragState.taskId,
+          dragState.targetTaskId,
+          dragState.insertAfter
+        );
+        if (moved) {
+          renderRoutine();
+        }
+      }
     }
 
     function attachListeners() {
@@ -2088,70 +2170,30 @@
         });
       });
 
-      // Drag-and-drop via ⋮⋮ drag handle only
+      // Touch + Mouse drag-and-drop via ⋮⋮ handle
       const handles = routineContainer.querySelectorAll(".drag-handle");
       handles.forEach((handle) => {
-        handle.addEventListener("dragstart", (e) => {
-          if (isFutureDay(currentDay)) {
-            e.preventDefault();
-            return;
-          }
-          draggedTaskInfo = {
+        handle.addEventListener("pointerdown", (e) => {
+          if (isFutureDay(currentDay)) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+
+          e.preventDefault();
+          activePointerDrag = {
+            pointerId: e.pointerId,
             itemId: handle.dataset.itemId,
-            taskId: handle.dataset.taskId
+            taskId: handle.dataset.taskId,
+            targetTaskId: null,
+            insertAfter: false,
+            handleEl: handle
           };
+
+          handle.classList.add("is-grabbing");
           const wrapper = handle.closest(".draggable-task-wrapper");
           if (wrapper) wrapper.classList.add("is-dragging");
-          if (e.dataTransfer) {
-            e.dataTransfer.effectAllowed = "move";
-            e.dataTransfer.setData("text/plain", handle.dataset.taskId);
-          }
-        });
 
-        handle.addEventListener("dragend", () => {
-          draggedTaskInfo = null;
-          clearDragIndicators();
-        });
-      });
-
-      const wrappers = routineContainer.querySelectorAll(".draggable-task-wrapper");
-      wrappers.forEach((wrapper) => {
-        wrapper.addEventListener("dragover", (e) => {
-          if (!draggedTaskInfo || isFutureDay(currentDay)) return;
-          if (wrapper.dataset.itemId !== draggedTaskInfo.itemId) return;
-          if (wrapper.dataset.taskId === draggedTaskInfo.taskId) return;
-
-          e.preventDefault();
-          const rect = wrapper.getBoundingClientRect();
-          const isBelowHalf = e.clientY > rect.top + rect.height / 2;
-
-          wrapper.classList.toggle("drag-over-top", !isBelowHalf);
-          wrapper.classList.toggle("drag-over-bottom", isBelowHalf);
-        });
-
-        wrapper.addEventListener("dragleave", () => {
-          wrapper.classList.remove("drag-over-top", "drag-over-bottom");
-        });
-
-        wrapper.addEventListener("drop", (e) => {
-          if (!draggedTaskInfo || isFutureDay(currentDay)) return;
-          if (wrapper.dataset.itemId !== draggedTaskInfo.itemId) return;
-          if (wrapper.dataset.taskId === draggedTaskInfo.taskId) return;
-
-          e.preventDefault();
-          const rect = wrapper.getBoundingClientRect();
-          const insertAfter = e.clientY > rect.top + rect.height / 2;
-          const moved = moveTaskToTarget(
-            draggedTaskInfo.itemId,
-            draggedTaskInfo.taskId,
-            wrapper.dataset.taskId,
-            insertAfter
-          );
-          draggedTaskInfo = null;
-          clearDragIndicators();
-          if (moved) {
-            renderRoutine();
-          }
+          window.addEventListener("pointermove", handlePointerMoveGlobal, { passive: false });
+          window.addEventListener("pointerup", finishPointerDragGlobal);
+          window.addEventListener("pointercancel", finishPointerDragGlobal);
         });
       });
     }
@@ -2340,7 +2382,7 @@
         localStorage.removeItem(CUSTOM_ROUTINE_KEY);
         routineData = loadRoutineData();
       } else if (pendingConfirmAction.type === "day") {
-        if (!isFutureDay(currentDay)) { 
+        if (!isFutureDay(currentDay)) {
           localStorage.removeItem(STORAGE_PREFIX + currentDay);
         }
       }
@@ -2360,7 +2402,7 @@
     resetDayBtn.addEventListener("click", () => openResetModal("day"));
     restoreDefaultTasksBtn.addEventListener("click", () => openResetModal("defaults"));
     resetWeekBtn.addEventListener("click", () => openResetModal("week"));
- 
+
     window.addEventListener("beforeprint", () => {
       if (isFutureDay(currentDay)) return;
       buildMinimalPrintView(currentDay);

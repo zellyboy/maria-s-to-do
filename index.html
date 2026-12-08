@@ -621,13 +621,9 @@
       height: 14px;
     }
 
-    .print-only-day {
+    /* Minimalist vertical print sheet (hidden on screen) */
+    #minimal-print {
       display: none;
-      text-align: center;
-      font-weight: 700;
-      font-size: 1rem;
-      margin-bottom: 12px;
-      color: var(--accent-dark);
     }
 
     /* Modals */
@@ -752,11 +748,11 @@
       }
     }
 
-    /* Print / Save as PDF Styles (Mobile & Desktop) */
+    /* Vertical Single-Page Minimalist Print / Save as PDF Styles */
     @media print {
       @page {
-        size: A4 portrait;
-        margin: 10mm;
+        size: portrait;
+        margin: 4.5mm;
       }
 
       html,
@@ -767,84 +763,111 @@
         background: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
-        color: #000000 !important;
-        font-size: 11.5px;
-        line-height: 1.38;
+        color: #2d2a26 !important;
       }
 
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        box-shadow: none !important;
-        backdrop-filter: none !important;
-      }
-
-      .container {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-      }
-
-      .header {
-        margin-bottom: 10px;
-      }
-
-      .section {
-        margin-bottom: 12px;
-      }
-
-      .routine-list {
-        gap: 7px;
-      }
-
-      .day-tabs,
-      .action-buttons,
-      .skip-btn,
-      .modal-overlay,
-      .future-day-banner,
-      .weekly-reset-slot {
+      body > *:not(#minimal-print) {
         display: none !important;
       }
 
-      .print-only-day {
-        display: block;
-        margin-bottom: 8px;
-      }
-
-      .achievement-card,
-      .task-card {
-        width: 100% !important;
-        max-width: 100% !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
-        border: 1px solid #d6d3d1;
-        padding: 9px 11px;
-        border-radius: 8px;
-        opacity: 1 !important;
-      }
-
-      .achievement-card {
-        margin-bottom: 10px;
-      }
-
-      .task-card-header,
-      .subtask-row {
-        flex-wrap: nowrap;
-      }
-
-      .task-card.sleep-goal-card {
-        background: #f8fafc;
-        border: 1.5px solid #94a3b8;
-      }
-
-      .considered-box {
+      #minimal-print {
         display: block !important;
-        margin-left: 0;
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 8.3px;
+        line-height: 1.16;
+        color: #2d2a26;
+        background: #fcfaf7;
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 8px 12px;
+        border: 1px solid #dfd7cb;
+        border-radius: 12px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .minimal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 4px;
+        margin-bottom: 5px;
+        border-bottom: 1px solid #e7e0d6;
+      }
+
+      .minimal-title {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 600;
+        font-size: 13px;
+        color: #2d2a26;
+      }
+
+      .minimal-meta {
+        font-size: 8px;
+        font-weight: 700;
+        color: #4f6d5a;
+        background: #e8f0eb;
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .minimal-period {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 9.4px;
+        font-weight: 600;
+        color: #4f6d5a;
         margin-top: 4px;
-        padding: 6px 9px;
-        background: #fff7ed !important;
-        border: 1px solid #c2410c !important;
-        color: #7c2d12 !important;
+        margin-bottom: 1.5px;
+      }
+
+      .minimal-list {
+        list-style: none;
+        padding-left: 6px;
+        margin: 0 0 2px;
+      }
+
+      .minimal-item {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 1.2px;
+        overflow-wrap: anywhere;
+      }
+
+      .minimal-task-name {
+        font-weight: 700;
+        color: #2d2a26;
+      }
+
+      .minimal-status {
+        font-weight: 400;
+        color: #8c847b;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .minimal-status.is-done {
+        color: #4f6d5a;
+        font-weight: 600;
+      }
+
+      .minimal-status.is-skipped {
+        color: #9a3412;
+        white-space: normal;
+        text-align: right;
+      }
+
+      .minimal-footer {
+        margin-top: 5px;
+        padding-top: 4px;
+        border-top: 1px solid #e7e0d6;
+        display: flex;
+        justify-content: space-between;
+        font-size: 7.8px;
+        color: #78716c;
       }
     }
   </style>
@@ -862,8 +885,6 @@
       <p>Monday to Sunday • Healthy Routine • Productivity • Self-Care</p>
       <div class="today-indicator" id="todayIndicator">Syncing real-world day...</div>
     </header>
-
-    <div class="print-only-day" id="printDayLabel">Day: Monday</div>
 
     <!-- Day Selector -->
     <nav class="day-tabs" aria-label="Days of the week">
@@ -945,6 +966,9 @@
       <button class="btn btn-danger" id="resetWeekBtn" type="button" disabled>Reset Week</button>
     </section>
   </div>
+
+  <!-- Minimalist Print Sheet -->
+  <div id="minimal-print" aria-hidden="true"></div>
 
   <!-- Reason Modal for Escaped / Skipped Tasks -->
   <div class="modal-overlay" id="reasonModal" role="dialog" aria-modal="true">
@@ -1130,7 +1154,6 @@
     const futureDayBanner = document.getElementById("futureDayBanner");
     const futureDayText = document.getElementById("futureDayText");
     const achievementDayTitle = document.getElementById("achievementDayTitle");
-    const printDayLabel = document.getElementById("printDayLabel");
     const progressText = document.getElementById("progressText");
     const progressBar = document.getElementById("progressBar");
     const achievementCompleteBanner = document.getElementById("achievementCompleteBanner");
@@ -1140,6 +1163,7 @@
     const weeklyResetStatus = document.getElementById("weeklyResetStatus");
     const resetWeekBtn = document.getElementById("resetWeekBtn");
     const savePdfBtn = document.getElementById("savePdfBtn");
+    const minimalPrintContainer = document.getElementById("minimal-print");
 
     // Reason Modal elements
     const reasonModal = document.getElementById("reasonModal");
@@ -1221,6 +1245,108 @@
         .replace(/"/g, "&quot;");
     }
 
+    function buildMinimalPrintView(dayLabel = currentDay) {
+      if (!minimalPrintContainer) return;
+
+      const saved = getSavedState(dayLabel);
+      minimalPrintContainer.textContent = "";
+
+      let doneCount = 0;
+      let totalCount = 0;
+
+      const headerEl = document.createElement("div");
+      headerEl.className = "minimal-header";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "minimal-title";
+      titleEl.textContent = `${dayLabel} achievements`;
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "minimal-meta";
+
+      headerEl.appendChild(titleEl);
+      headerEl.appendChild(metaEl);
+      minimalPrintContainer.appendChild(headerEl);
+
+      routineData.forEach((section) => {
+        const periodEntries = [];
+
+        section.items.forEach((item) => {
+          item.tasks.forEach((taskTitle, idx) => {
+            totalCount++;
+            const key = `${item.id}_${idx}`;
+            const entry = saved[key] || {};
+            const isDone = Boolean(entry.checked);
+            const isConsidered = Boolean(entry.considered) && !isDone;
+            const reasonText =
+              entry.reason && String(entry.reason).trim()
+                ? String(entry.reason).trim()
+                : "";
+
+            let statusLabel = "(not yet done)";
+            let statusClass = "minimal-status";
+
+            if (isDone) {
+              doneCount++;
+              statusLabel = "(done)";
+              statusClass = "minimal-status is-done";
+            } else if (isConsidered) {
+              statusLabel = reasonText
+                ? `(didn't do it — reason: ${reasonText})`
+                : "(didn't do it)";
+              statusClass = "minimal-status is-skipped";
+            }
+
+            periodEntries.push({ taskTitle, statusLabel, statusClass });
+          });
+        });
+
+        if (periodEntries.length === 0) return;
+
+        const periodEl = document.createElement("div");
+        periodEl.className = "minimal-period";
+        periodEl.textContent = `${section.period}:`;
+        minimalPrintContainer.appendChild(periodEl);
+
+        const listEl = document.createElement("ul");
+        listEl.className = "minimal-list";
+
+        periodEntries.forEach(({ taskTitle, statusLabel, statusClass }) => {
+          const li = document.createElement("li");
+          li.className = "minimal-item";
+
+          const boldTask = document.createElement("span");
+          boldTask.className = "minimal-task-name";
+          boldTask.textContent = taskTitle;
+
+          const statusSpan = document.createElement("span");
+          statusSpan.className = statusClass;
+          statusSpan.textContent = statusLabel;
+
+          li.appendChild(boldTask);
+          li.appendChild(statusSpan);
+          listEl.appendChild(li);
+        });
+
+        minimalPrintContainer.appendChild(listEl);
+      });
+
+      metaEl.textContent = `${doneCount} / ${totalCount} done`;
+
+      const footerEl = document.createElement("div");
+      footerEl.className = "minimal-footer";
+
+      const leftFooter = document.createElement("span");
+      leftFooter.textContent = "Maria's Weekly To-Do List";
+
+      const rightFooter = document.createElement("span");
+      rightFooter.textContent = "Goal: Sleep by 11:00 PM (8–9 hrs)";
+
+      footerEl.appendChild(leftFooter);
+      footerEl.appendChild(rightFooter);
+      minimalPrintContainer.appendChild(footerEl);
+    }
+
     function syncDayTabs() {
       const todayIdx = getTodayIndex();
       dayButtons.forEach((btn, idx) => {
@@ -1258,7 +1384,6 @@
       const todayName = getDayNameFromDate(realNow);
 
       achievementDayTitle.textContent = `${currentDay} Achievement`;
-      printDayLabel.textContent = `${currentDay} — Daily Routine & Achievement`;
 
       if (future) {
         futureDayBanner.classList.add("show");
@@ -1405,6 +1530,7 @@
 
       attachListeners();
       updateAchievement();
+      buildMinimalPrintView(currentDay);
     }
 
     function attachListeners() {
@@ -1583,8 +1709,14 @@
     resetDayBtn.addEventListener("click", () => openResetModal("day"));
     resetWeekBtn.addEventListener("click", () => openResetModal("week"));
 
+    window.addEventListener("beforeprint", () => {
+      if (isFutureDay(currentDay)) return;
+      buildMinimalPrintView(currentDay);
+    });
+
     savePdfBtn.addEventListener("click", () => {
       if (isFutureDay(currentDay)) return;
+      buildMinimalPrintView(currentDay);
       window.print();
     });
 

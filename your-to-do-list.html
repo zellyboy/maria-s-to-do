@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maria's Weekly To-Do List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-soft: #f4efe6;
+      --text: #2d2a26;
+      --text-muted: #78716c;
+      --accent: #6b8e78;
+      --accent-soft: #e8f0eb;
+      --accent-dark: #4f6d5a;
+      --sleep-bg: #eef2f7;
+      --sleep-border: #c7d4e6;
+      --sleep-accent: #4a6382;
+      --gold-bg: #fef9c3;
+      --gold-border: #fde047;
+      --gold-text: #854d0e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --considered-bg: #fff7ed;
+      --considered-border: #fdba74;
+      --considered-text: #9a3412;
+      --border: #e7e0d6;
+      --shadow: 0 8px 24px rgba(45, 42, 38, 0.05);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sleep-bg);
+      color: var(--sleep-accent);
+      border: 1px solid var(--sleep-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.85rem, 5vw, 2.5rem);
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+    }
+
+    .today-indicator {
+      margin-top: 8px;
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* Day Selector */
+    .day-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+      scrollbar-width: none;
+    }
+
+    .day-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-btn {
+      flex: 1 0 auto;
+      min-width: 58px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .day-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(107, 142, 120, 0.25);
+    }
+
+    .day-btn.future-day {
+      opacity: 0.55;
+    }
+
+    /* Future Day Notice Banner */
+    .future-day-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .future-day-banner.show {
+      display: flex;
+    }
+
+    /* Achievement & Progress Card */
+    .achievement-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .achievement-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .achievement-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .achievement-stats {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Achievement Complete Banner */
+    .achievement-complete-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      animation: popIn 0.3s ease;
+    }
+
+    .achievement-complete-banner.show {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .achievement-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .achievement-message {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #44403c;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-left: 4px;
+    }
+
+    .section-header h2 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .routine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Task Card */
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .task-card.sleep-goal-card {
+      background: var(--sleep-bg);
+      border-color: var(--sleep-border);
+    }
+
+    .task-card.needs-action {
+      border-color: #fca5a5;
+    }
+
+    .task-card.is-locked {
+      opacity: 0.68;
+    }
+
+    .task-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .task-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .time-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .sleep-goal-card .time-badge {
+      background: var(--sleep-accent);
+      color: #ffffff;
+    }
+
+    .task-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    /* Red Exclamation / Arrow Badge */
+    .alert-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .subtasks {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subtask-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .subtask-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.9rem;
+      color: var(--text);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .subtask-item span {
+      overflow-wrap: anywhere;
+    }
+
+    .subtask-item.is-considered {
+      cursor: default;
+      color: var(--text-muted);
+    }
+
+    .task-card.is-locked .subtask-item {
+      cursor: not-allowed;
+    }
+
+    .subtask-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      border: 1.5px solid #b8b0a4;
+      border-radius: 6px;
+      margin-top: 2px;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+      background: #ffffff;
+    }
+
+    .subtask-item input[type="checkbox"]:disabled {
+      cursor: not-allowed;
+      background: #f5f5f4;
+      border-color: #d6d3d1;
+    }
+
+    .subtask-item input[type="checkbox"]::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      transform: scale(0);
+      transition: 0.12s transform ease-in-out;
+      box-shadow: inset 1em 1em #ffffff;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .subtask-item input[type="checkbox"]:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .sleep-goal-card .subtask-item input[type="checkbox"]:checked {
+      background-color: var(--sleep-accent);
+      border-color: var(--sleep-accent);
+    }
+
+    .subtask-item input[type="checkbox"]:checked::before {
+      transform: scale(1);
+    }
+
+    .subtask-item.completed span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .considered-icon {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      margin-top: 2px;
+      color: var(--considered-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .skip-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .skip-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .considered-box {
+      margin-top: 4px;
+      margin-left: 28px;
+      background: var(--considered-bg);
+      border: 1px solid var(--considered-border);
+      color: var(--considered-text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      break-inside: avoid;
+    }
+
+    .considered-box strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Weekly Reset Window Box */
+    .weekly-reset-slot {
+      margin-top: 28px;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      opacity: 0.78;
+    }
+
+    .weekly-reset-slot.is-open {
+      border-style: solid;
+      border-color: #fca5a5;
+      background: #fff5f5;
+      opacity: 1;
+    }
+
+    .weekly-reset-info {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .weekly-reset-info strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .icon-sm {
+      width: 14px;
+      height: 14px;
+    }
+
+    .print-only-day {
+      display: none;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--accent-dark);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 42, 38, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-box h3 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-box textarea {
+      width: 100%;
+      min-height: 84px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      resize: vertical;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .modal-box textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Mobile Responsive Styles */
+    @media (max-width: 600px) {
+      body {
+        padding: 16px 12px 40px;
+      }
+
+      .day-tabs {
+        gap: 6px;
+      }
+
+      .day-btn {
+        min-width: 46px;
+        padding: 8px 8px;
+        font-size: 0.78rem;
+      }
+
+      .achievement-card,
+      .task-card {
+        padding: 14px;
+        border-radius: 14px;
+      }
+
+      .subtask-row {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .skip-btn {
+        margin-left: 28px;
+      }
+
+      .considered-box {
+        margin-left: 0;
+      }
+
+      .action-buttons {
+        width: 100%;
+      }
+
+      .action-buttons .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+
+      .weekly-reset-slot {
+        padding: 14px;
+        margin-top: 20px;
+      }
+
+      .weekly-reset-slot .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .modal-box {
+        padding: 18px;
+        border-radius: 16px;
+      }
+    }
+
+    /* Print / Save as PDF Styles (Mobile & Desktop) */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      html,
+      body {
+        width: 100% !important;
+        min-width: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #000000 !important;
+        font-size: 11.5px;
+        line-height: 1.38;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+      }
+
+      .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+
+      .header {
+        margin-bottom: 10px;
+      }
+
+      .section {
+        margin-bottom: 12px;
+      }
+
+      .routine-list {
+        gap: 7px;
+      }
+
+      .day-tabs,
+      .action-buttons,
+      .skip-btn,
+      .modal-overlay,
+      .future-day-banner,
+      .weekly-reset-slot {
+        display: none !important;
+      }
+
+      .print-only-day {
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      .achievement-card,
+      .task-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 1px solid #d6d3d1;
+        padding: 9px 11px;
+        border-radius: 8px;
+        opacity: 1 !important;
+      }
+
+      .achievement-card {
+        margin-bottom: 10px;
+      }
+
+      .task-card-header,
+      .subtask-row {
+        flex-wrap: nowrap;
+      }
+
+      .task-card.sleep-goal-card {
+        background: #f8fafc;
+        border: 1.5px solid #94a3b8;
+      }
+
+      .considered-box {
+        display: block !important;
+        margin-left: 0;
+        margin-top: 4px;
+        padding: 6px 9px;
+        background: #fff7ed !important;
+        border: 1px solid #c2410c !important;
+        color: #7c2d12 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-badge">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        Main Goal: Sleep by 11:00 PM (8–9 hrs)
+      </div>
+      <h1>Maria's Weekly To-Do List</h1>
+      <p>Monday to Sunday • Healthy Routine • Productivity • Self-Care</p>
+      <div class="today-indicator" id="todayIndicator">Syncing real-world day...</div>
+    </header>
+
+    <div class="print-only-day" id="printDayLabel">Day: Monday</div>
+
+    <!-- Day Selector -->
+    <nav class="day-tabs" aria-label="Days of the week">
+      <button class="day-btn" data-day="Monday">Mon</button>
+      <button class="day-btn" data-day="Tuesday">Tue</button>
+      <button class="day-btn" data-day="Wednesday">Wed</button>
+      <button class="day-btn" data-day="Thursday">Thu</button>
+      <button class="day-btn" data-day="Friday">Fri</button>
+      <button class="day-btn" data-day="Saturday">Sat</button>
+      <button class="day-btn" data-day="Sunday">Sun</button>
+    </nav>
+
+    <!-- Future Day Notice -->
+    <div class="future-day-banner" id="futureDayBanner">
+      <svg class="icon" viewBox="0 0 24 24">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <span id="futureDayText">This day hasn't arrived yet—checking, resetting, and saving PDF are locked until its day arrives.</span>
+    </div>
+
+    <!-- Achievement Tracker -->
+    <section class="achievement-card" aria-label="Daily Achievement">
+      <div class="achievement-top">
+        <div class="achievement-title">
+          <svg class="icon" viewBox="0 0 24 24" style="color: var(--accent-dark)">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span id="achievementDayTitle">Monday Achievement</span>
+        </div>
+        <div class="achievement-stats" id="progressText">0 / 0 Tasks (0%)</div>
+      </div>
+
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+
+      <!-- Achievement Complete Banner -->
+      <div class="achievement-complete-banner" id="achievementCompleteBanner">
+        <svg class="icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="6"></circle>
+          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+        </svg>
+        <span>Achievement Complete! You finished your tasks and hit your 11:00 PM sleep goal!</span>
+      </div>
+
+      <div class="achievement-footer">
+        <p class="achievement-message" id="achievementMessage">
+          Start your morning strong—aim for 11:00 PM sleep!
+        </p>
+        <div class="action-buttons">
+          <button class="btn" id="resetDayBtn" type="button">Reset Day</button>
+          <button class="btn btn-primary" id="savePdfBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Save as PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Routine Container -->
+    <main id="routineContainer"></main>
+
+    <!-- Specific Weekly Reset Slot (Always visible, enabled only on Sunday at 11:00 PM or later) -->
+    <section class="weekly-reset-slot" id="weeklyResetSlot" aria-label="Weekly Reset Controls">
+      <div class="weekly-reset-info">
+        <strong>Weekly Reset Checkpoint</strong>
+        <span id="weeklyResetStatus">Available only on Sunday starting at 11:00 PM.</span>
+      </div>
+      <button class="btn btn-danger" id="resetWeekBtn" type="button" disabled>Reset Week</button>
+    </section>
+  </div>
+
+  <!-- Reason Modal for Escaped / Skipped Tasks -->
+  <div class="modal-overlay" id="reasonModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3>Mark Task as Considered</h3>
+      <p id="reasonTaskLabel">Why didn't you do this task? Make sure next time you won't skip it!</p>
+      <textarea id="reasonInput" placeholder="Write your reason here..."></textarea>
+      <div class="modal-actions">
+        <button class="btn" id="cancelReasonBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="saveReasonBtn" type="button">Save Reason</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-overlay" id="confirmResetModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="confirmResetTitle">Are you sure?</h3>
+      <p id="confirmResetMessage">Do you want to reset your progress?</p>
+      <div class="modal-actions">
+        <button class="btn" id="cancelResetBtn" type="button">No, Keep It</button>
+        <button class="btn btn-danger" id="confirmResetBtn" type="button">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    // Specific time when Reset Week becomes available: Sunday at 11:00 PM (23:00 = 1380 minutes)
+    const WEEKLY_RESET_DAY = "Sunday";
+    const WEEKLY_RESET_MINUTES = 23 * 60;
+
+    const routineData = [
+      {
+        period: "Morning",
+        icon: `<svg class="icon" viewBox="0 0 24 24"><path d="M12 2v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="M20 12h2"></path><path d="m19.07 4.93-1.41 1.41"></path><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"></path><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"></path></svg>`,
+        items: [
+          {
+            id: "wake-up",
+            time: "8:00 AM",
+            unlockMinutes: 7 * 60,
+            title: "Wake up",
+            tasks: [
+              "Make your bed",
+              "Drink a glass of water",
+              "Wash your face and brush your teeth"
+            ]
+          },
+          {
+            id: "shower",
+            time: "8:15 AM",
+            unlockMinutes: 7 * 60,
+            title: "Morning shower",
+            tasks: [
+              "Take a bath",
+              "Do your skincare",
+              "Get dressed and fix yourself"
+            ]
+          },
+          {
+            id: "breakfast",
+            time: "8:45 AM",
+            unlockMinutes: 7 * 60,
+            title: "Breakfast",
+            tasks: [
+              "Eat a proper breakfast",
+              "Avoid scrolling on your phone"
+            ]
+          },
+          {
+            id: "walk",
+            time: "9:15 AM",
+            unlockMinutes: 7 * 60,
+            title: "Outdoor walk",
+            tasks: [
+              "Walk for 30–60 minutes",
+              "Get fresh air and sunlight",
+              "Listen to music or enjoy your surroundings"
+            ]
+          },
+          {
+            id: "productive",
+            time: "10:15 AM",
+            unlockMinutes: 7 * 60,
+            title: "Productive time",
+            tasks: [
+              "Finish your planned task for the day",
+              "Learn something new or read"
+            ]
+          }
+        ]
+      },
+      {
+        period: "Afternoon",
+        icon: `<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>`,
+        items: [
+          {
+            id: "lunch",
+            time: "12:00 PM",
+            unlockMinutes: 7 * 60,
+            title: "Lunch and rest",
+            tasks: ["Eat lunch", "Relax and recharge"]
+          },
+          {
+            id: "personal",
+            time: "2:00 PM",
+            unlockMinutes: 7 * 60,
+            title: "Personal time",
+            tasks: [
+              "Phone time (maximum 2 hours total per day)",
+              "Watch something or talk to friends",
+              "Do something you enjoy"
+            ]
+          },
+          {
+            id: "home",
+            time: "4:00 PM",
+            unlockMinutes: 7 * 60,
+            title: "Home activities",
+            tasks: [
+              "Help with household chores if needed",
+              "Organize personal belongings",
+              "Spend time with family"
+            ]
+          }
+        ]
+      },
+      {
+        period: "Evening",
+        icon: `<svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+        items: [
+          {
+            id: "dinner",
+            time: "7:00 PM",
+            unlockMinutes: 7 * 60,
+            title: "Dinner and relaxation",
+            tasks: ["Eat dinner", "Spend time with family"]
+          },
+          {
+            id: "prepare",
+            time: "9:00 PM",
+            unlockMinutes: 7 * 60,
+            title: "Prepare for tomorrow",
+            tasks: [
+              "Prepare clothes and things for tomorrow",
+              "Reduce screen time",
+              "Relax and wind down"
+            ]
+          },
+          {
+            id: "bedtime-prep",
+            time: "10:00 PM",
+            unlockMinutes: 7 * 60,
+            title: "Bedtime preparation",
+            tasks: [
+              "Put your phone away",
+              "Brush your teeth",
+              "Get comfortable"
+            ]
+          },
+          {
+            id: "sleep-goal",
+            time: "11:00 PM",
+            unlockMinutes: 7 * 60,
+            title: "Sleep (Goal: 8–9 hours)",
+            isSleepGoal: true,
+            tasks: ["Last check: Sleep by 11:00 PM"]
+          }
+        ]
+      }
+    ];
+
+    let realNow = new Date();
+    let timeSourceLabel = "Device Clock";
+    let currentDay = getDayNameFromDate(realNow);
+    let pendingSkipKey = null;
+    let pendingResetScope = null;
+    const STORAGE_PREFIX = "maria_routine_v12_";
+
+    const routineContainer = document.getElementById("routineContainer");
+    const dayButtons = document.querySelectorAll(".day-btn");
+    const todayIndicator = document.getElementById("todayIndicator");
+    const futureDayBanner = document.getElementById("futureDayBanner");
+    const futureDayText = document.getElementById("futureDayText");
+    const achievementDayTitle = document.getElementById("achievementDayTitle");
+    const printDayLabel = document.getElementById("printDayLabel");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const achievementCompleteBanner = document.getElementById("achievementCompleteBanner");
+    const achievementMessage = document.getElementById("achievementMessage");
+    const resetDayBtn = document.getElementById("resetDayBtn");
+    const weeklyResetSlot = document.getElementById("weeklyResetSlot");
+    const weeklyResetStatus = document.getElementById("weeklyResetStatus");
+    const resetWeekBtn = document.getElementById("resetWeekBtn");
+    const savePdfBtn = document.getElementById("savePdfBtn");
+
+    // Reason Modal elements
+    const reasonModal = document.getElementById("reasonModal");
+    const reasonInput = document.getElementById("reasonInput");
+    const reasonTaskLabel = document.getElementById("reasonTaskLabel");
+    const cancelReasonBtn = document.getElementById("cancelReasonBtn");
+    const saveReasonBtn = document.getElementById("saveReasonBtn");
+
+    // Confirm Reset Modal elements
+    const confirmResetModal = document.getElementById("confirmResetModal");
+    const confirmResetTitle = document.getElementById("confirmResetTitle");
+    const confirmResetMessage = document.getElementById("confirmResetMessage");
+    const cancelResetBtn = document.getElementById("cancelResetBtn");
+    const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+    function getDayNameFromDate(dateObj) {
+      const idx = dateObj.getDay();
+      return idx === 0 ? "Sunday" : DAYS[idx - 1];
+    }
+
+    async function syncRealWorldTime() {
+      try {
+        const res = await fetch("https://worldtimeapi.org/api/ip", { cache: "no-store" });
+        if (!res.ok) throw new Error("Network response not ok");
+        const data = await res.json();
+        if (data && data.datetime) {
+          realNow = new Date(data.datetime);
+          timeSourceLabel = "Verified Time";
+        }
+      } catch {
+        realNow = new Date();
+        timeSourceLabel = "Local Clock";
+      }
+      const todayName = getDayNameFromDate(realNow);
+      currentDay = todayName;
+      todayIndicator.textContent = `Today is ${todayName} (${timeSourceLabel})`;
+      syncDayTabs();
+      renderRoutine();
+    }
+
+    function getTodayIndex() {
+      return DAYS.indexOf(getDayNameFromDate(realNow));
+    }
+
+    function isFutureDay(dayName = currentDay) {
+      return DAYS.indexOf(dayName) > getTodayIndex();
+    }
+
+    function isPastDay(dayName = currentDay) {
+      return DAYS.indexOf(dayName) < getTodayIndex();
+    }
+
+    function canResetWeekNow() {
+      const todayName = getDayNameFromDate(realNow);
+      return todayName === WEEKLY_RESET_DAY && getCurrentMinutes() >= WEEKLY_RESET_MINUTES;
+    }
+
+    function getSavedState(day) {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_PREFIX + day)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState(day, state) {
+      localStorage.setItem(STORAGE_PREFIX + day, JSON.stringify(state));
+    }
+
+    function getCurrentMinutes() {
+      return realNow.getHours() * 60 + realNow.getMinutes();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function syncDayTabs() {
+      const todayIdx = getTodayIndex();
+      dayButtons.forEach((btn, idx) => {
+        btn.classList.toggle("active", btn.dataset.day === currentDay);
+        btn.classList.toggle("future-day", idx > todayIdx);
+      });
+    }
+
+    function updateWeeklyResetSlot() {
+      const todayName = getDayNameFromDate(realNow);
+      const isUnlockedTime = canResetWeekNow();
+
+      weeklyResetSlot.style.display = "flex";
+      if (isUnlockedTime) {
+        weeklyResetSlot.classList.add("is-open");
+        weeklyResetStatus.textContent = "It is Sunday after 11:00 PM—weekly reset is open.";
+        resetWeekBtn.disabled = false;
+      } else {
+        weeklyResetSlot.classList.remove("is-open");
+        weeklyResetStatus.textContent =
+          todayName === WEEKLY_RESET_DAY
+            ? "Weekly reset unlocks on Sunday at 11:00 PM."
+            : `Today is ${todayName}. Weekly reset is only available on Sunday at 11:00 PM.`;
+        resetWeekBtn.disabled = true;
+      }
+    }
+
+    function renderRoutine() {
+      syncDayTabs();
+
+      const saved = getSavedState(currentDay);
+      const nowMinutes = getCurrentMinutes();
+      const future = isFutureDay(currentDay);
+      const past = isPastDay(currentDay);
+      const todayName = getDayNameFromDate(realNow);
+
+      achievementDayTitle.textContent = `${currentDay} Achievement`;
+      printDayLabel.textContent = `${currentDay} — Daily Routine & Achievement`;
+
+      if (future) {
+        futureDayBanner.classList.add("show");
+        futureDayText.textContent = `Today is ${todayName}. ${currentDay} is locked—checking, resetting, and saving PDF are disabled until its day arrives.`;
+        savePdfBtn.disabled = true;
+        resetDayBtn.disabled = true;
+      } else {
+        futureDayBanner.classList.remove("show");
+        savePdfBtn.disabled = false;
+        resetDayBtn.disabled = false;
+      }
+
+      updateWeeklyResetSlot();
+
+      routineContainer.innerHTML = "";
+
+      routineData.forEach((section) => {
+        const sectionEl = document.createElement("section");
+        sectionEl.className = "section";
+
+        sectionEl.innerHTML = `
+          <div class="section-header">
+            ${section.icon}
+            <h2>${section.period}</h2>
+          </div>
+          <div class="routine-list"></div>
+        `;
+
+        const listEl = sectionEl.querySelector(".routine-list");
+
+        section.items.forEach((item) => {
+          const isLocked = future ? true : past ? false : nowMinutes < item.unlockMinutes;
+
+          const hasPending = item.tasks.some((_, idx) => {
+            const key = `${item.id}_${idx}`;
+            const entry = saved[key];
+            return !entry || (!entry.checked && !entry.considered);
+          });
+
+          const needsAction = !isLocked && hasPending;
+
+          const card = document.createElement("div");
+          card.className = `task-card${item.isSleepGoal ? " sleep-goal-card" : ""}${
+            isLocked ? " is-locked" : ""
+          }${needsAction ? " needs-action" : ""}`;
+
+          let statusBadge = "";
+          if (future) {
+            statusBadge = `
+              <span class="lock-badge">
+                <svg class="icon icon-sm" viewBox="0 0 24 24">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                Available on ${currentDay}
+              </span>
+            `;
+          } else if (isLocked) {
+            statusBadge = `
+              <span class="lock-badge">
+                <svg class="icon icon-sm" viewBox="0 0 24 24">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                Unlocks at 7:00 AM
+              </span>
+            `;
+          } else if (needsAction) {
+            statusBadge = `
+              <span class="alert-badge" title="Needs to be fulfilled">
+                <svg class="icon icon-sm" viewBox="0 0 24 24">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+                ! Fulfill Now
+              </span>
+            `;
+          }
+
+          const subtasksHtml = item.tasks
+            .map((task, idx) => {
+              const key = `${item.id}_${idx}`;
+              const entry = saved[key] || {};
+              const checked = Boolean(entry.checked);
+              const considered = Boolean(entry.considered) && !checked;
+              const reason = entry.reason || "";
+
+              const controlHtml = considered
+                ? `<span class="considered-icon" title="Marked as Considered">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                  </span>`
+                : `<input
+                    type="checkbox"
+                    data-key="${key}"
+                    ${checked ? "checked" : ""}
+                    ${isLocked ? "disabled" : ""}
+                  />`;
+
+              return `
+                <div>
+                  <div class="subtask-row">
+                    <label class="subtask-item ${checked ? "completed" : ""} ${considered ? "is-considered" : ""}">
+                      ${controlHtml}
+                      <span>${escapeHtml(task)}</span>
+                    </label>
+                    ${
+                      !isLocked && !checked && !considered
+                        ? `<button class="skip-btn" type="button" data-skip-key="${key}" data-task-name="${escapeHtml(task)}">Didn't do it?</button>`
+                        : ""
+                    }
+                  </div>
+                  ${
+                    considered
+                      ? `<div class="considered-box">
+                          <strong>Considered — Make sure next time you won't skip this!</strong>
+                          <span>Reason: ${escapeHtml(reason)}</span>
+                        </div>`
+                      : ""
+                  }
+                </div>
+              `;
+            })
+            .join("");
+
+          card.innerHTML = `
+            <div class="task-card-header">
+              <div class="task-header-left">
+                <span class="time-badge">${item.time}</span>
+                <span class="task-title">${escapeHtml(item.title)}</span>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="subtasks">${subtasksHtml}</div>
+          `;
+
+          listEl.appendChild(card);
+        });
+
+        routineContainer.appendChild(sectionEl);
+      });
+
+      attachListeners();
+      updateAchievement();
+    }
+
+    function attachListeners() {
+      const checkboxes = routineContainer.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          if (isFutureDay(currentDay)) {
+            e.target.checked = false;
+            return;
+          }
+          const key = e.target.dataset.key;
+          const state = getSavedState(currentDay);
+          if (e.target.checked) {
+            state[key] = {
+              checked: true,
+              considered: false,
+              reason: ""
+            };
+          } else {
+            state[key] = {
+              checked: false,
+              considered: false,
+              reason: ""
+            };
+          }
+          saveState(currentDay, state);
+          renderRoutine();
+        });
+      });
+
+      const skipButtons = routineContainer.querySelectorAll(".skip-btn");
+      skipButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isFutureDay(currentDay)) return;
+          pendingSkipKey = btn.dataset.skipKey;
+          reasonTaskLabel.textContent = `Task: "${btn.dataset.taskName}" — Why didn't you do it? Make sure next time you won't skip it!`;
+          reasonInput.value = "";
+          reasonModal.classList.add("show");
+          reasonInput.focus();
+        });
+      });
+    }
+
+    function updateAchievement() {
+      const saved = getSavedState(currentDay);
+      let total = 0;
+      let fulfilled = 0;
+
+      routineData.forEach((section) => {
+        section.items.forEach((item) => {
+          item.tasks.forEach((_, idx) => {
+            total++;
+            const entry = saved[`${item.id}_${idx}`];
+            if (entry && (entry.checked || entry.considered)) {
+              fulfilled++;
+            }
+          });
+        });
+      });
+
+      const percent = total === 0 ? 0 : Math.round((fulfilled / total) * 100);
+      const sleepEntry = saved["sleep-goal_0"];
+      const sleepGoalDone = sleepEntry && sleepEntry.checked;
+
+      progressText.textContent = `${fulfilled} / ${total} Tasks (${percent}%)`;
+      progressBar.style.width = `${percent}%`;
+
+      if (isFutureDay(currentDay)) {
+        achievementCompleteBanner.classList.remove("show");
+        achievementMessage.textContent = `Locked until ${currentDay} arrives.`;
+        return;
+      }
+
+      if (percent === 100) {
+        achievementCompleteBanner.classList.add("show");
+        achievementMessage.textContent = "All tasks accounted for!";
+      } else {
+        achievementCompleteBanner.classList.remove("show");
+        if (sleepGoalDone) {
+          achievementMessage.textContent =
+            "11:00 PM sleep goal checked! Great job prioritizing rest.";
+        } else if (percent >= 75) {
+          achievementMessage.textContent =
+            "Almost there! Wind down soon for your 11:00 PM last check.";
+        } else if (percent > 0) {
+          achievementMessage.textContent =
+            "Great start! Keep going and aim to sleep by 11:00 PM.";
+        } else {
+          achievementMessage.textContent =
+            "Start your morning strong—aim for 11:00 PM sleep!";
+        }
+      }
+    }
+
+    // Reason Modal Actions
+    cancelReasonBtn.addEventListener("click", () => {
+      reasonModal.classList.remove("show");
+      pendingSkipKey = null;
+    });
+
+    saveReasonBtn.addEventListener("click", () => {
+      if (isFutureDay(currentDay)) return;
+      const reason = reasonInput.value.trim();
+      if (!reason) {
+        alert("Please enter a reason before saving.");
+        return;
+      }
+
+      if (pendingSkipKey) {
+        const state = getSavedState(currentDay);
+        state[pendingSkipKey] = {
+          checked: false,
+          considered: true,
+          reason
+        };
+        saveState(currentDay, state);
+      }
+
+      reasonModal.classList.remove("show");
+      pendingSkipKey = null;
+      renderRoutine();
+    });
+
+    // Reset Confirmation Modal Actions
+    function openResetModal(scope) {
+      if (scope === "week") {
+        if (!canResetWeekNow()) return;
+        pendingResetScope = "week";
+        confirmResetTitle.textContent = "Are you sure to reset the week?";
+        confirmResetMessage.textContent =
+          "This will clear all checked tasks and reasons from Monday to Sunday.";
+      } else {
+        if (isFutureDay(currentDay)) return;
+        pendingResetScope = "day";
+        confirmResetTitle.textContent = `Reset ${currentDay}?`;
+        confirmResetMessage.textContent = `This will clear all checked tasks and reasons for ${currentDay}.`;
+      }
+      confirmResetModal.classList.add("show");
+    }
+
+    cancelResetBtn.addEventListener("click", () => {
+      confirmResetModal.classList.remove("show");
+      pendingResetScope = null;
+    });
+
+    confirmResetBtn.addEventListener("click", () => {
+      if (pendingResetScope === "week") {
+        if (!canResetWeekNow()) {
+          confirmResetModal.classList.remove("show");
+          pendingResetScope = null;
+          return;
+        }
+        DAYS.forEach((day) => {
+          localStorage.removeItem(STORAGE_PREFIX + day);
+        });
+      } else if (pendingResetScope === "day") {
+        if (isFutureDay(currentDay)) {
+          confirmResetModal.classList.remove("show");
+          pendingResetScope = null;
+          return;
+        }
+        localStorage.removeItem(STORAGE_PREFIX + currentDay);
+      }
+      confirmResetModal.classList.remove("show");
+      pendingResetScope = null;
+      renderRoutine();
+    });
+
+    dayButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentDay = btn.dataset.day;
+        renderRoutine();
+      });
+    });
+
+    resetDayBtn.addEventListener("click", () => openResetModal("day"));
+    resetWeekBtn.addEventListener("click", () => openResetModal("week"));
+
+    savePdfBtn.addEventListener("click", () => {
+      if (isFutureDay(currentDay)) return;
+      window.print();
+    });
+
+    setInterval(() => {
+      realNow = new Date(realNow.getTime() + 30000);
+      renderRoutine();
+    }, 30000);
+
+    setInterval(syncRealWorldTime, 5 * 60 * 1000);
+
+    syncRealWorldTime();
+  </script>
+</body>
+</html>

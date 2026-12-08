@@ -621,7 +621,7 @@
       height: 14px;
     }
 
-    /* Minimalist vertical print sheet (hidden on screen) */
+    /* Compact card-box print sheet (hidden on screen) */
     #minimal-print {
       display: none;
     }
@@ -748,22 +748,25 @@
       }
     }
 
-    /* Vertical Single-Page Minimalist Print / Save as PDF Styles */
+    /* Larger Readable Single-Page Print / Save as PDF Styles */
     @media print {
       @page {
         size: portrait;
-        margin: 4.5mm;
+        margin: 4mm;
       }
 
       html,
       body {
         width: 100% !important;
         min-width: 0 !important;
+        max-width: 100% !important;
         overflow: visible !important;
         background: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
         color: #2d2a26 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
       body > *:not(#minimal-print) {
@@ -773,15 +776,16 @@
       #minimal-print {
         display: block !important;
         font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-        font-size: 8.3px;
-        line-height: 1.16;
+        font-size: 9.8px;
+        line-height: 1.18;
         color: #2d2a26;
         background: #fcfaf7;
-        max-width: 620px;
+        width: 100%;
+        max-width: 520px;
         margin: 0 auto;
-        padding: 8px 12px;
-        border: 1px solid #dfd7cb;
-        border-radius: 12px;
+        padding: 11px 13px 9px;
+        border: 1.5px solid #dfd7cb;
+        border-radius: 16px;
         page-break-inside: avoid;
         break-inside: avoid;
       }
@@ -789,52 +793,78 @@
       .minimal-header {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
         gap: 8px;
-        padding-bottom: 4px;
-        margin-bottom: 5px;
+        padding-bottom: 6px;
+        margin-bottom: 7px;
         border-bottom: 1px solid #e7e0d6;
+      }
+
+      .minimal-header-left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
       }
 
       .minimal-title {
         font-family: "Playfair Display", Georgia, serif;
         font-weight: 600;
-        font-size: 13px;
+        font-size: 17.5px;
         color: #2d2a26;
+        letter-spacing: -0.01em;
+      }
+
+      .minimal-timestamp {
+        font-size: 8.6px;
+        font-weight: 600;
+        color: #78716c;
       }
 
       .minimal-meta {
-        font-size: 8px;
+        font-size: 8.4px;
         font-weight: 700;
         color: #4f6d5a;
         background: #e8f0eb;
-        padding: 2px 8px;
+        padding: 3px 9px;
         border-radius: 999px;
         white-space: nowrap;
       }
 
+      .minimal-period-card {
+        background: #ffffff;
+        border: 1px solid #e7e0d6;
+        border-radius: 11px;
+        padding: 7px 10px;
+        margin-bottom: 7px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .minimal-period-card:last-of-type {
+        margin-bottom: 0;
+      }
+
       .minimal-period {
         font-family: "Playfair Display", Georgia, serif;
-        font-size: 9.4px;
-        font-weight: 600;
+        font-size: 12px;
+        font-weight: 500;
         color: #4f6d5a;
-        margin-top: 4px;
-        margin-bottom: 1.5px;
+        margin-bottom: 3px;
       }
 
       .minimal-list {
         list-style: none;
-        padding-left: 6px;
-        margin: 0 0 2px;
+        padding-left: 0;
+        margin: 0;
       }
 
       .minimal-item {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 14px;
-        margin-bottom: 1.2px;
+        margin-bottom: 1.5px;
         overflow-wrap: anywhere;
+      }
+
+      .minimal-item:last-child {
+        margin-bottom: 0;
       }
 
       .minimal-task-name {
@@ -843,30 +873,25 @@
       }
 
       .minimal-status {
-        font-weight: 400;
+        margin-left: 6px;
+        font-weight: 500;
         color: #8c847b;
-        white-space: nowrap;
-        flex-shrink: 0;
       }
 
       .minimal-status.is-done {
-        color: #4f6d5a;
-        font-weight: 600;
+        color: #5b7c68;
       }
 
       .minimal-status.is-skipped {
         color: #9a3412;
-        white-space: normal;
-        text-align: right;
       }
 
       .minimal-footer {
-        margin-top: 5px;
-        padding-top: 4px;
-        border-top: 1px solid #e7e0d6;
+        margin-top: 7px;
+        padding-top: 3px;
         display: flex;
         justify-content: space-between;
-        font-size: 7.8px;
+        font-size: 9px;
         color: #78716c;
       }
     }
@@ -967,7 +992,7 @@
     </section>
   </div>
 
-  <!-- Minimalist Print Sheet -->
+  <!-- Compact Print Sheet -->
   <div id="minimal-print" aria-hidden="true"></div>
 
   <!-- Reason Modal for Escaped / Skipped Tasks -->
@@ -1184,6 +1209,19 @@
       return idx === 0 ? "Sunday" : DAYS[idx - 1];
     }
 
+    function formatDateTimeYear(dateObj) {
+      const datePart = dateObj.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+      const timePart = dateObj.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+      return `${datePart} • ${timePart}`;
+    }
+
     async function syncRealWorldTime() {
       try {
         const res = await fetch("https://worldtimeapi.org/api/ip", { cache: "no-store" });
@@ -1257,14 +1295,23 @@
       const headerEl = document.createElement("div");
       headerEl.className = "minimal-header";
 
+      const headerLeftEl = document.createElement("div");
+      headerLeftEl.className = "minimal-header-left";
+
       const titleEl = document.createElement("div");
       titleEl.className = "minimal-title";
       titleEl.textContent = `${dayLabel} achievements`;
 
+      const timestampEl = document.createElement("div");
+      timestampEl.className = "minimal-timestamp";
+      timestampEl.textContent = formatDateTimeYear(realNow);
+
       const metaEl = document.createElement("div");
       metaEl.className = "minimal-meta";
 
-      headerEl.appendChild(titleEl);
+      headerLeftEl.appendChild(titleEl);
+      headerLeftEl.appendChild(timestampEl);
+      headerEl.appendChild(headerLeftEl);
       headerEl.appendChild(metaEl);
       minimalPrintContainer.appendChild(headerEl);
 
@@ -1303,10 +1350,13 @@
 
         if (periodEntries.length === 0) return;
 
+        const periodCardEl = document.createElement("div");
+        periodCardEl.className = "minimal-period-card";
+
         const periodEl = document.createElement("div");
         periodEl.className = "minimal-period";
         periodEl.textContent = `${section.period}:`;
-        minimalPrintContainer.appendChild(periodEl);
+        periodCardEl.appendChild(periodEl);
 
         const listEl = document.createElement("ul");
         listEl.className = "minimal-list";
@@ -1328,7 +1378,8 @@
           listEl.appendChild(li);
         });
 
-        minimalPrintContainer.appendChild(listEl);
+        periodCardEl.appendChild(listEl);
+        minimalPrintContainer.appendChild(periodCardEl);
       });
 
       metaEl.textContent = `${doneCount} / ${totalCount} done`;
@@ -1339,11 +1390,7 @@
       const leftFooter = document.createElement("span");
       leftFooter.textContent = "Maria's Weekly To-Do List";
 
-      const rightFooter = document.createElement("span");
-      rightFooter.textContent = "Goal: Sleep by 11:00 PM (8–9 hrs)";
-
       footerEl.appendChild(leftFooter);
-      footerEl.appendChild(rightFooter);
       minimalPrintContainer.appendChild(footerEl);
     }
 
@@ -1689,7 +1736,7 @@
       } else if (pendingResetScope === "day") {
         if (isFutureDay(currentDay)) {
           confirmResetModal.classList.remove("show");
-          pendingResetScope = null;
+          pendingResetScope = null; 
           return;
         }
         localStorage.removeItem(STORAGE_PREFIX + currentDay);
